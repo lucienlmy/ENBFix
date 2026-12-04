@@ -1,0 +1,56 @@
+ENBFix
+© 2026 bezsonnica
+
+Лицензия: Creative Commons «С указанием авторства — Некоммерческая —
+С сохранением условий» 4.0 Международная (CC BY-NC-SA 4.0).
+Полный текст лицензии:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.ru
+
+Вы можете бесплатно скачивать, использовать, распространять и
+изменять ENBFix при соблюдении трёх условий:
+
+1. Указание автора. При любом распространении укажите автора
+   (bezsonnica), дайте ссылку на оригинал
+   https://github.com/w0rldgeek/ENBFix и на эту лицензию.
+   Если вы что-то изменили, напишите об этом.
+   Выдавать ENBFix или его изменённую версию за свою работу запрещено.
+
+2. Только некоммерческое использование. Запрещено продавать ENBFix,
+   брать плату за доступ к нему, выкладывать его только для платных
+   подписчиков (Patreon, Boosty и т.п.) или включать в платные сборки.
+
+3. На тех же условиях. Изменённые версии можно распространять
+   только по этой же лицензии и тоже бесплатно.
+
+ENBFix предоставляется «как есть», без каких-либо гарантий.
+Автор не несёт ответственности за возможный ущерб от его использования.
+
+------------------------------------------------------------------------
+
+License: Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International (CC BY-NC-SA 4.0).
+Full license text:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+You may download, use, share and modify ENBFix free of charge,
+under three conditions:
+
+1. Attribution. Whenever you share it, credit the author
+   (bezsonnica), link to the original
+   https://github.com/w0rldgeek/ENBFix and to this license.
+   If you changed anything, say so.
+   You may not present ENBFix or a modified version of it as your own work.
+
+2. NonCommercial. You may not sell ENBFix, charge for access to it,
+   release it only to paying subscribers (Patreon, Boosty, etc.)
+   or include it in paid mod packs.
+
+3. ShareAlike. Modified versions may only be shared under this same
+   license and also free of charge.
+
+ENBFix is provided "as is", without warranty of any kind.
+The author is not liable for any damage resulting from its use.
+
+------------------------------------------------------------------------
+
+MinHook (third_party/minhook): BSD 2-Clause, see third_party/minhook/LICENSE.txt.
