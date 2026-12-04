@@ -31,8 +31,6 @@ ENBSeries для GTA V устроен как подменный `d3d11.dll`, к�
 
 После одного из обновлений GTA V Legacy игра стала загружать DirectX **по полному пути**: `C:\Windows\System32\d3d11.dll`. Поиск в папке игры больше не выполняется, поэтому `d3d11.dll` от ENB просто никогда не загружается. Никаких ошибок нет: игра запускается как обычно, но без ENB (не появляется надпись ENB в углу, не работает `Shift+Enter`).
 
-ReShade при этом продолжает работать, потому что он подменяет `dxgi.dll`, а этот файл игра всё ещё ищет в своей папке.
-
 ## Что делает ENBFix
 
 1. Загружается через ASI Loader при старте игры.
@@ -103,8 +101,6 @@ ENBSeries принадлежит Boris Vorontsov ([enbdev.com](http://enbdev.com
 ENBSeries for GTA V is a proxy `d3d11.dll` that you put in the game folder. The game used to load `d3d11.dll` by name only, so Windows looked next to `GTA5.exe` first and found ENB.
 
 After one of the GTA V Legacy updates the game loads DirectX by its **full path**: `C:\Windows\System32\d3d11.dll`. The game folder is no longer searched, so ENB's `d3d11.dll` is simply never loaded. There is no error: the game starts as usual, just without ENB (no ENB text in the corner, `Shift+Enter` does nothing).
-
-ReShade keeps working, because it replaces `dxgi.dll`, and the game still looks for that file in its own folder.
 
 ### What ENBFix does
 
