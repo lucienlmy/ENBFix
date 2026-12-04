@@ -72,7 +72,7 @@ make            # Linux: x86_64-w64-mingw32-gcc
 
 ### Автор и лицензия
 
-Автор: **bezsonnica**. Лицензия [CC BY-NC-SA 4.0](LICENSE): можно бесплатно распространять и изменять с указанием автора, продавать и выдавать за своё запрещено.
+Автор: **w0rldgeek**. Лицензия [CC BY-NC-SA 4.0](LICENSE): можно бесплатно распространять и изменять с указанием автора, продавать и выдавать за своё запрещено.
 Используется [MinHook](https://github.com/TsudaKageyu/minhook) (BSD 2-Clause).
 ENBSeries принадлежит Boris Vorontsov ([enbdev.com](http://enbdev.com)), его лицензия запрещает распространять ENB в составе других сборок, поэтому он в этот репозиторий не входит.
 
@@ -140,6 +140,6 @@ make            # Linux: x86_64-w64-mingw32-gcc
 
 ### Author and license
 
-Author: **bezsonnica**. Licensed under [CC BY-NC-SA 4.0](LICENSE): free to share and modify with credit to the author; selling it or passing it off as your own is not allowed.
+Author: **w0rldgeek**. Licensed under [CC BY-NC-SA 4.0](LICENSE): free to share and modify with credit to the author; selling it or passing it off as your own is not allowed.
 Uses [MinHook](https://github.com/TsudaKageyu/minhook) (BSD 2-Clause).
 ENBSeries belongs to Boris Vorontsov ([enbdev.com](http://enbdev.com)); its license forbids redistributing ENB as part of other packages, so it is not included in this repository.
