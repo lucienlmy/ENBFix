@@ -4,7 +4,7 @@
 
 **ENBFix** — ASI-плагин, который возвращает работу **ENBSeries** в **GTA V Legacy** после обновления, из-за которого ENB перестал загружаться.
 
-🇷🇺 Русский · [🇬🇧 English](#english)
+<img src="https://flagcdn.com/24x18/ru.png"> Русский · <a href="#english"><img src="https://flagcdn.com/24x18/gb.png"> English</a>
 
 > ENBFix не содержит ENB. Сам ENBSeries скачивайте с официального сайта: <http://enbdev.com/download_mod_gta5.htm>.
 
