@@ -1,37 +1,26 @@
-<div align="center">
-
 # ENBFix
 
-**Возвращает работу ENBSeries в GTA V Legacy**<br>
-*Makes ENBSeries work again in GTA V Legacy*
+Возвращает работу **ENBSeries** в **GTA V Legacy** после обновления, из-за которого ENB перестал загружаться.
 
-<a href="https://github.com/w0rldgeek/ENBFix/releases/latest/download/ENBFix.asi"><img src="https://img.shields.io/badge/Скачать_/_Download-ENBFix.asi-2ea44f?style=for-the-badge&logo=github" alt="Download"></a>
+*Makes **ENBSeries** work again in **GTA V Legacy** after the update that broke it.*
 
-<a href="#russian"><img src="https://img.shields.io/badge/Язык-Русский-0039A6?style=flat-square" alt="Русский"></a>
-<a href="#english"><img src="https://img.shields.io/badge/Language-English-C8102E?style=flat-square" alt="English"></a>
-<img src="https://img.shields.io/badge/GTA_V-Legacy_(DX11)-orange?style=flat-square" alt="GTA V Legacy">
-<img src="https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey?style=flat-square" alt="License">
+[![Download](https://img.shields.io/badge/Скачать_/_Download-ENBFix.asi-2ea44f?style=for-the-badge)](https://github.com/w0rldgeek/ENBFix/releases/latest/download/ENBFix.asi)
 
-</div>
+**Русский** · [English](#english)
 
 ---
 
-<a name="russian"></a>
 ## Русский
-
-**ENBFix** — ASI-плагин, который возвращает работу **ENBSeries** в **GTA V Legacy** после обновления, из-за которого ENB перестал загружаться.
 
 > ENBFix не содержит ENB. Сам ENBSeries скачивайте с официального сайта: <http://enbdev.com/download_mod_gta5.htm>.
 
----
-
-## Почему ENB перестал работать
+### Почему ENB перестал работать
 
 ENBSeries для GTA V устроен как подменный `d3d11.dll`, который кладётся в папку игры. Раньше игра загружала `d3d11.dll` просто по имени, Windows сначала искала его рядом с `GTA5.exe` и находила ENB.
 
 После одного из обновлений GTA V Legacy игра стала загружать DirectX **по полному пути**: `C:\Windows\System32\d3d11.dll`. Поиск в папке игры больше не выполняется, поэтому `d3d11.dll` от ENB просто никогда не загружается. Никаких ошибок нет: игра запускается как обычно, но без ENB (не появляется надпись ENB в углу, не работает `Shift+Enter`).
 
-## Что делает ENBFix
+### Что делает ENBFix
 
 1. Загружается через ASI Loader при старте игры.
 2. Сразу загружает ENB (`d3d11.dll` из папки игры), как это раньше делала сама игра.
@@ -43,34 +32,34 @@ ENBSeries для GTA V устроен как подменный `d3d11.dll`, к�
 
 Файлы игры ENBFix не изменяет. Чтобы его отключить, достаточно удалить `ENBFix.asi`.
 
-## Требования
+### Требования
 
 - **GTA V Legacy** (DirectX 11). Проверено на версии 1.0.3889.0.
   Версия **Enhanced** не подходит: она работает на DirectX 12, а ENB для GTA V рассчитан на DirectX 11.
 - **ASI Loader**: `dinput8.dll` из [ScriptHookV](http://www.dev-c.com/gtav/scripthookv/) или [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader). Без него `ENBFix.asi` не загрузится.
 - **ENBSeries для GTA V** с <http://enbdev.com/download_mod_gta5.htm> (файлы `d3d11.dll`, `d3dcompiler_46e.dll`, `enblocal.ini`, `enbseries.ini` и т.д.) или любой пресет на его основе.
 
-## Установка
+### Установка
 
 1. Установите ENBSeries (или пресет) в папку игры как обычно, чтобы `d3d11.dll` от ENB лежал рядом с `GTA5.exe`.
 2. Убедитесь, что установлен ASI Loader (`dinput8.dll`).
 3. Скачайте `ENBFix.asi` со страницы [Releases](../../releases) и положите его в папку игры рядом с `GTA5.exe`.
 4. Запустите игру. Если всё работает, в левом верхнем углу появится надпись ENB, а `Shift+Enter` откроет меню ENB.
 
-## Ограничения
+### Ограничения
 
 - Только одиночная игра (Story Mode). **Не используйте в GTA Online**, а также в FiveM / RAGE:MP: модификации в онлайне могут привести к бану.
 - Только GTA V Legacy (DX11), не Enhanced.
 - Новое обновление игры может снова поменять способ загрузки DirectX. В этом случае плагин может перестать работать.
 - ENBFix ничего не делает, если в папке игры нет `d3d11.dll` (это будет записано в журнале).
 
-## Если что-то не работает
+### Если что-то не работает
 
 1. Удалите `ENBFix.asi` и проверьте, запускается ли игра без него.
 2. Откройте `ENBFix.log` в папке игры. В нормальном случае там есть строки `ENB loaded: ...` и `REDIRECT #1: ...`.
 3. Создайте [issue](../../issues) и приложите `ENBFix.log`, а также `ScriptHookV.log` и `ReShade.log`, если они есть.
 
-## Сборка из исходников
+### Сборка из исходников
 
 Нужен MinGW-w64 (x86_64). [MinHook](https://github.com/TsudaKageyu/minhook) лежит в папке `third_party/minhook`.
 
@@ -81,7 +70,7 @@ make            # Linux: x86_64-w64-mingw32-gcc
 # make CC=gcc   # Windows, оболочка MSYS2 MinGW64
 ```
 
-## Автор и лицензия
+### Автор и лицензия
 
 Автор: **bezsonnica**. Лицензия [CC BY-NC-SA 4.0](LICENSE): можно бесплатно распространять и изменять с указанием автора, продавать и выдавать за своё запрещено.
 Используется [MinHook](https://github.com/TsudaKageyu/minhook) (BSD 2-Clause).
@@ -89,10 +78,7 @@ ENBSeries принадлежит Boris Vorontsov ([enbdev.com](http://enbdev.com
 
 ---
 
-<a name="english"></a>
 ## English
-
-**ENBFix** is an ASI plugin that makes **ENBSeries** work again in **GTA V Legacy** after the game update that broke it.
 
 > ENBFix does not include ENB. Download ENBSeries itself from the official site: <http://enbdev.com/download_mod_gta5.htm>.
 
