@@ -6,6 +6,10 @@
 
 [![Download](https://img.shields.io/badge/Скачать_/_Download-ENBFix.asi-2ea44f?style=for-the-badge)](https://github.com/w0rldgeek/ENBFix/releases/latest/download/ENBFix.asi)
 
+**GTA V Legacy (DX11), только сюжетный режим / Story Mode only.** Проверено на версии / Tested on 1.0.3889.0. Не для / Not for Enhanced, GTA Online, FiveM or RAGE:MP.
+
+[Пошаговая установка в Steam / Steam installation guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3852244590)
+
 **Русский** · [English](#english)
 
 ---
