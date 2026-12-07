@@ -2,9 +2,11 @@
 // when the game loads C:\Windows\System32\d3d11.dll by its full path.
 // Loaded by the ASI loader (dinput8.dll). Writes ENBFix.log next to GTA5.exe.
 #include <windows.h>
+#include <dxgi.h>
 #include <wchar.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <string.h>
 #include "MinHook.h"
 
 typedef HMODULE (WINAPI *LoadLibraryExW_t)(LPCWSTR, HANDLE, DWORD);
@@ -14,11 +16,19 @@ static HMODULE g_self = NULL;
 static HMODULE g_enb = NULL;
 static ULONG_PTR g_enbBase = 0, g_enbEnd = 0;
 static WCHAR g_sysD3D11[MAX_PATH];
+static WCHAR g_sysNative[MAX_PATH];
 static WCHAR g_enbPath[MAX_PATH];
 static WCHAR g_logPath[MAX_PATH];
 static CRITICAL_SECTION g_logCs;
 static DWORD g_tlsBusy = TLS_OUT_OF_INDEXES;
-static int g_redirects = 0;
+static volatile LONG g_redirects;
+static BOOL g_legacy;
+static BOOL g_windowRoute = TRUE;
+static BOOL g_windowHookActive;
+static WCHAR g_routes[4096];
+static volatile LONG g_evReported, g_pairReported;
+
+static void ReportExporters(void);
 
 static void Log(const char *fmt, ...)
 {
@@ -27,9 +37,11 @@ static void Log(const char *fmt, ...)
     int n = _snprintf(buf, sizeof(buf), "%02d:%02d:%02d.%03d [%5lu] ",
                       st.wHour, st.wMinute, st.wSecond, st.wMilliseconds, GetCurrentThreadId());
     va_list ap; va_start(ap, fmt);
-    n += _vsnprintf(buf + n, sizeof(buf) - n - 3, fmt, ap);
+    int written = vsnprintf(buf + n, sizeof(buf) - n - 2, fmt, ap);
     va_end(ap);
-    if (n < 0 || n > (int)sizeof(buf) - 3) n = (int)sizeof(buf) - 3;
+    if (written < 0) return;
+    n += written;
+    if (n > (int)sizeof(buf) - 3) n = (int)sizeof(buf) - 3;
     buf[n++] = '\r'; buf[n++] = '\n';
     EnterCriticalSection(&g_logCs);
     HANDLE h = CreateFileW(g_logPath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
@@ -44,9 +56,10 @@ static void ModuleNameFromAddr(void *addr, char *out, size_t cap)
     if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            (LPCWSTR)addr, &m) && m) {
         char p[MAX_PATH];
-        if (GetModuleFileNameA(m, p, MAX_PATH)) {
+        DWORD len = GetModuleFileNameA(m, p, MAX_PATH);
+        if (len && len < MAX_PATH) {
             const char *s = strrchr(p, '\\');
-            _snprintf(out, cap, "%s", s ? s + 1 : p);
+            snprintf(out, cap, "%s", s ? s + 1 : p);
             return;
         }
     }
@@ -77,20 +90,8 @@ static BOOL CalledFromEnb(void)
 static BOOL IsSystemD3D11(LPCWSTR name)
 {
     if (!name) return FALSE;
-    if (_wcsicmp(name, g_sysD3D11) == 0) return TRUE;
-    // also accept forms like "\\?\C:\Windows\System32\d3d11.dll" or with SysNative
-    size_t ln = wcslen(name);
-    if (ln >= 10 && _wcsicmp(name + ln - 10, L"\\d3d11.dll") == 0) {
-        WCHAR full[MAX_PATH];
-        DWORD r = GetFullPathNameW(name, MAX_PATH, full, NULL);
-        if (r && r < MAX_PATH) {
-            if (_wcsicmp(full, g_sysD3D11) == 0) return TRUE;
-            if (wcsstr(full, L"\\System32\\") || wcsstr(full, L"\\system32\\") ||
-                wcsstr(full, L"\\SYSTEM32\\") || wcsstr(full, L"\\Sysnative\\"))
-                return TRUE;
-        }
-    }
-    return FALSE;
+    if (!_wcsnicmp(name, L"\\\\?\\", 4)) name += 4;
+    return !_wcsicmp(name, g_sysD3D11) || (g_sysNative[0] && !_wcsicmp(name, g_sysNative));
 }
 
 static HMODULE LoadEnb(void)
@@ -98,6 +99,7 @@ static HMODULE LoadEnb(void)
     if (g_enb) return g_enb;
     TlsSetValue(g_tlsBusy, (LPVOID)1);
     HMODULE m = g_origLoadLibraryExW(g_enbPath, NULL, 0);
+    DWORD error = GetLastError();
     TlsSetValue(g_tlsBusy, (LPVOID)0);
     if (m) {
         // extra reference so nobody can unload ENB with a single FreeLibrary
@@ -107,7 +109,7 @@ static HMODULE LoadEnb(void)
         g_enb = m;
         Log("ENB loaded: %ls at %p", g_enbPath, m);
     } else {
-        Log("ERROR: failed to load ENB %ls, error %lu", g_enbPath, GetLastError());
+        Log("ERROR: failed to load ENB %ls, Win32=%lu", g_enbPath, error);
     }
     return m;
 }
@@ -120,6 +122,73 @@ static CreateDevice_t g_enbCreateDevice = NULL;
 static CreateDeviceAndSwapChain_t g_enbCreateDeviceAndSwapChain = NULL;
 static HMODULE g_sys = NULL;
 static HMODULE g_game = NULL;
+
+// Read-only samples of the public ENB entry points. A change is observable;
+// its author and its effect on rendering cannot be inferred from these bytes.
+static struct {
+    const char *name;
+    const BYTE *entry;
+    BYTE last[8];
+    unsigned changes;
+} g_watch[] = { {"D3D11CreateDevice", NULL, {0}, 0}, {"D3D11CreateDeviceAndSwapChain", NULL, {0}, 0} };
+
+static void ObserveExports(const char *checkpoint, BOOL initial)
+{
+    EnterCriticalSection(&g_logCs);
+    for (unsigned i=0; i<sizeof(g_watch)/sizeof(g_watch[0]); ++i) {
+        if (initial) g_watch[i].entry=(const BYTE *)GetProcAddress(g_enb,g_watch[i].name);
+        if (!g_watch[i].entry) {
+            if (initial) Log("WARN: local d3d11.dll does not export %s",g_watch[i].name);
+            continue;
+        }
+        BYTE now[8];
+        SIZE_T read=0;
+        if (!ReadProcessMemory(GetCurrentProcess(),g_watch[i].entry,now,sizeof(now),&read) || read!=sizeof(now)) continue;
+        if (!initial && memcmp(now,g_watch[i].last,sizeof(now))) {
+            ++g_watch[i].changes;
+            Log("%s %s entry bytes changed at checkpoint=%s, observed changes=%u; writer unknown",
+                g_legacy || g_watch[i].changes>1 ? "CONFLICT RISK:" : "INFO:",
+                g_watch[i].name,checkpoint,g_watch[i].changes);
+        }
+        memcpy(g_watch[i].last,now,sizeof(now));
+    }
+    LeaveCriticalSection(&g_logCs);
+}
+
+static void ReportExporters(void)
+{
+    if (!GetModuleHandleW(L"EVEM.asi")) return;
+    if (!InterlockedExchange(&g_evReported, 1))
+        Log("%s EVEM.asi loaded; ENBFix export hooks=%s", g_legacy || g_windowHookActive ? "CONFLICT RISK:" : "INFO:",
+            g_legacy ? "legacy device routing" : g_windowHookActive ? "swap-chain window filter; verify Present and export" : "off");
+    const WCHAR *names[] = { L"ExtendedVideoExport.asi", L"EVER.asi", L"MMEVE.asi" };
+    for (unsigned i = 0; i < sizeof(names)/sizeof(names[0]); ++i)
+        if (GetModuleHandleW(names[i]) && !InterlockedExchange(&g_pairReported, 1))
+            Log("CONFLICT: EVEM.asi and %ls are both loaded; EVEM documents these exporters as incompatible", names[i]);
+}
+
+static BOOL RouteToEnb(void *ret, const char **reason)
+{
+    HMODULE owner = NULL;
+    WCHAR path[MAX_PATH];
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCWSTR)ret, &owner)) {
+        DWORD n = GetModuleFileNameW(owner, path, MAX_PATH);
+        if (n && n < MAX_PATH) {
+            WCHAR *base = wcsrchr(path, L'\\');
+            base = base ? base + 1 : path;
+            size_t len = wcslen(base);
+            for (const WCHAR *p = g_routes; *p; p += wcslen(p) + 1) {
+                if (!_wcsnicmp(p, base, len) && p[len] == L'=') {
+                    if (!_wcsicmp(p+len+1,L"enb")) { *reason="INI override"; return TRUE; }
+                    if (!_wcsicmp(p+len+1,L"system")) { *reason="INI override"; return FALSE; }
+                }
+            }
+        }
+    }
+    *reason = owner == g_game ? "game executable" : "explicit system path from another module";
+    return owner == g_game;
+}
 
 static HMODULE SysD3D11(void)
 {
@@ -161,12 +230,20 @@ static HRESULT WINAPI Hook_CreateDeviceAndSwapChain(void *a, int dt, HMODULE sw,
                                                     const void *scd, void **sc, void **dev, void *outlv, void **ctx)
 {
     char who[MAX_PATH];
-    if (!CallerIsGame(__builtin_return_address(0), who, sizeof(who))) {
+    WCHAR cls[128] = {0};
+    const DXGI_SWAP_CHAIN_DESC *desc = (const DXGI_SWAP_CHAIN_DESC *)scd;
+    if (desc && desc->OutputWindow) GetClassNameW(desc->OutputWindow, cls, 128);
+    BOOL game = CallerIsGame(__builtin_return_address(0), who, sizeof(who));
+    BOOL overlay = !_wcsicmp(cls,L"RGSCD3D11_TEMPWINDOW");
+    if (g_legacy ? !game : overlay) {
+        Log("SWAPCHAIN begin caller=%s window=%ls route=system reason=%s",who,cls,
+            g_legacy ? "legacy caller routing" : "Social Club temporary window");
         CreateDeviceAndSwapChain_t f = (CreateDeviceAndSwapChain_t)GetProcAddress(SysD3D11(), "D3D11CreateDeviceAndSwapChain");
         HRESULT hr = f ? f(a, dt, sw, fl, lv, n, sdk, scd, sc, dev, outlv, ctx) : E_FAIL;
         Log("D3D11CreateDeviceAndSwapChain from %s -> system d3d11, hr=0x%08lx", who, (unsigned long)hr);
         return hr;
     }
+    Log("SWAPCHAIN begin caller=%s window=%ls route=ENB",who,cls);
     HRESULT hr = g_enbCreateDeviceAndSwapChain(a, dt, sw, fl, lv, n, sdk, scd, sc, dev, outlv, ctx);
     Log("D3D11CreateDeviceAndSwapChain from %s -> ENB, hr=0x%08lx", who, (unsigned long)hr);
     return hr;
@@ -179,39 +256,57 @@ static void HookEnbExports(void)
     void *p1 = (void *)GetProcAddress(g_enb, "D3D11CreateDevice");
     void *p2 = (void *)GetProcAddress(g_enb, "D3D11CreateDeviceAndSwapChain");
     int ok = 0;
-    if (p1 && MH_CreateHook(p1, (LPVOID)Hook_CreateDevice, (LPVOID *)&g_enbCreateDevice) == MH_OK &&
+    if (g_legacy && p1 && MH_CreateHook(p1, (LPVOID)Hook_CreateDevice, (LPVOID *)&g_enbCreateDevice) == MH_OK &&
         MH_EnableHook(p1) == MH_OK) ok++;
     if (p2 && MH_CreateHook(p2, (LPVOID)Hook_CreateDeviceAndSwapChain, (LPVOID *)&g_enbCreateDeviceAndSwapChain) == MH_OK &&
-        MH_EnableHook(p2) == MH_OK) ok++;
-    Log("ENB export hooks installed: %d of 2", ok);
+        MH_EnableHook(p2) == MH_OK) { ok++; g_windowHookActive = !g_legacy; }
+    Log("%s ENB export hooks installed: %d of %d", ok == (g_legacy ? 2 : 1) ? "INFO:" : "WARN:", ok, g_legacy ? 2 : 1);
 }
 
 static HMODULE WINAPI Hook_LoadLibraryExW(LPCWSTR name, HANDLE file, DWORD flags)
 {
-    if (TlsGetValue(g_tlsBusy) || !IsSystemD3D11(name))
+    DWORD incomingError = GetLastError();
+    BOOL busy = TlsGetValue(g_tlsBusy) != NULL;
+    SetLastError(incomingError);
+    if (busy) return g_origLoadLibraryExW(name, file, flags);
+    if (!IsSystemD3D11(name)) {
+        const WCHAR *ext = name ? wcsrchr(name, L'.') : NULL;
+        if (ext && !_wcsicmp(ext,L".asi")) {
+            HMODULE mod = g_origLoadLibraryExW(name,file,flags);
+            DWORD err = GetLastError();
+            if (mod) { ReportExporters(); ObserveExports("after ASI load",FALSE); }
+            else Log("ERROR: ASI load failed path=%ls flags=0x%lx Win32=%lu",name,flags,err);
+            SetLastError(err);
+            return mod;
+        }
         return g_origLoadLibraryExW(name, file, flags);
+    }
 
     char caller[MAX_PATH];
     ModuleNameFromAddr(__builtin_return_address(0), caller, sizeof(caller));
 
-    if (CalledFromEnb()) {
-        Log("pass-through (ENB itself): %ls", name);
-        return g_origLoadLibraryExW(name, file, flags);
-    }
-    if (flags & (LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE | LOAD_LIBRARY_AS_IMAGE_RESOURCE)) {
-        Log("pass-through (datafile flags 0x%lx): %ls", flags, name);
-        return g_origLoadLibraryExW(name, file, flags);
-    }
+    const char *reason = "legacy routing";
+    BOOL enb = FALSE;
+    if (file || flags & (DONT_RESOLVE_DLL_REFERENCES | LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE | LOAD_LIBRARY_AS_IMAGE_RESOURCE))
+        reason = "resource or non-executable request";
+    else if (CalledFromEnb()) reason = "ENB requested original runtime";
+    else enb = g_legacy || RouteToEnb(__builtin_return_address(0), &reason);
 
-    HMODULE enb = LoadEnb();
-    if (!enb) return g_origLoadLibraryExW(name, file, flags);
-
-    // keep refcount balanced for the caller's FreeLibrary
     HMODULE ref = NULL;
-    GetModuleHandleExW(0, g_enbPath, &ref);
-    g_redirects++;
-    Log("REDIRECT #%d: %ls (flags 0x%lx, caller %s) -> ENB d3d11.dll", g_redirects, name, flags, caller);
-    return enb;
+    if (enb && g_enb && GetModuleHandleExW(0, g_enbPath, &ref)) {
+        Log("REDIRECT #%ld caller=%s -> ENB reason=%s flags=0x%lx", InterlockedIncrement(&g_redirects), caller, reason, flags);
+        SetLastError(incomingError);
+        return ref;
+    }
+    if (enb) Log("WARN: ENB unavailable for caller=%s; using requested system runtime", caller);
+    SetLastError(incomingError);
+    HMODULE real = g_origLoadLibraryExW(name, file, flags);
+    DWORD error = GetLastError();
+    if (!real) Log("ERROR: caller=%s path=%ls flags=0x%lx Win32=%lu", caller, name, flags, error);
+    else Log("LOAD caller=%s -> system reason=%s flags=0x%lx", caller, reason, flags);
+    ReportExporters();
+    SetLastError(error);
+    return real;
 }
 
 
@@ -245,6 +340,8 @@ static void ShowNotification(const char *text)
 static void NotifyScriptMain(void)
 {
     p_scriptWait(3000);
+    ReportExporters();
+    ObserveExports("Story Mode notification",FALSE);
     ShowNotification(g_notifyText);
     Log("Notification shown");
     for (;;) p_scriptWait(1000);
@@ -273,17 +370,31 @@ static void Init(void)
     g_tlsBusy = TlsAlloc();
 
     WCHAR dir[MAX_PATH];
-    GetModuleFileNameW(NULL, dir, MAX_PATH);
+    DWORD len = GetModuleFileNameW(NULL, dir, MAX_PATH);
+    if (!len || len >= MAX_PATH) return;
     WCHAR *s = wcsrchr(dir, L'\\'); if (s) *s = 0;
-    _snwprintf(g_logPath, MAX_PATH, L"%ls\\ENBFix.log", dir);
-    _snwprintf(g_enbPath, MAX_PATH, L"%ls\\d3d11.dll", dir);
-    DeleteFileW(g_logPath);
+    if (swprintf(g_logPath, MAX_PATH, L"%ls\\ENBFix.log", dir) < 0 ||
+        swprintf(g_enbPath, MAX_PATH, L"%ls\\d3d11.dll", dir) < 0) return;
+    WCHAR previous[MAX_PATH], ini[MAX_PATH];
+    if (swprintf(previous, MAX_PATH, L"%ls\\ENBFix.previous.log", dir) > 0)
+        MoveFileExW(g_logPath, previous, MOVEFILE_REPLACE_EXISTING);
+    if (swprintf(ini, MAX_PATH, L"%ls\\ENBFix.ini", dir) > 0) {
+        g_legacy = GetPrivateProfileIntW(L"Compatibility", L"LegacyExportHooks", 0, ini) != 0;
+        g_windowRoute = GetPrivateProfileIntW(L"Compatibility", L"RouteSocialClubWindow", 1, ini) != 0;
+        DWORD used = GetPrivateProfileSectionW(L"Routes", g_routes, 4096, ini);
+        if (used == 4094) { g_routes[0]=0; Log("WARN: [Routes] too large; ignoring overrides"); }
+    }
 
     WCHAR sys[MAX_PATH];
-    GetSystemDirectoryW(sys, MAX_PATH);
-    _snwprintf(g_sysD3D11, MAX_PATH, L"%ls\\d3d11.dll", sys);
+    len = GetSystemDirectoryW(sys, MAX_PATH);
+    if (!len || len >= MAX_PATH || swprintf(g_sysD3D11, MAX_PATH, L"%ls\\d3d11.dll", sys) < 0) return;
+    len = GetWindowsDirectoryW(sys, MAX_PATH);
+    if (len && len < MAX_PATH && swprintf(g_sysNative, MAX_PATH, L"%ls\\Sysnative\\d3d11.dll",sys)<0)
+        g_sysNative[0]=0;
 
-    Log("ENBFix 1.3 started. Game dir: %ls", dir);
+    g_game = GetModuleHandleW(NULL);
+    Log("ENBFix 1.2 started. PID=%lu game dir=%ls mode=%s", GetCurrentProcessId(), dir, g_legacy ? "legacy export hooks" : g_windowRoute ? "window routing" : "loader only");
+    if (g_tlsBusy == TLS_OUT_OF_INDEXES) { Log("ERROR: TLS allocation failed; routing disabled"); return; }
     Log("System d3d11: %ls", g_sysD3D11);
 
     if (GetFileAttributesW(g_enbPath) == INVALID_FILE_ATTRIBUTES) {
@@ -303,11 +414,15 @@ static void Init(void)
     st = MH_EnableHook(MH_ALL_HOOKS);
     Log(st == MH_OK ? "Hook installed on kernelbase!LoadLibraryExW" : "ERROR: MH_EnableHook failed: %d", st);
 
+    if (st != MH_OK) return;
     // Load ENB right now, early in game startup (like the old static import of d3d11.dll),
     // instead of later from inside the game's LoadLibrary call, where ENB's init can deadlock.
     Log("Loading ENB early...");
-    LoadEnb();
-    HookEnbExports();
+    if (!LoadEnb()) return;
+    if (g_legacy || g_windowRoute) HookEnbExports();
+    else Log("INFO: D3D11 device and swap-chain exports left untouched for graphics plugins");
+    ObserveExports("ENB ready",TRUE);
+    ReportExporters();
     RegisterNotifyScript();
 }
 
