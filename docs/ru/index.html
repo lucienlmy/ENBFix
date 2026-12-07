@@ -64,6 +64,41 @@
     .support{margin:0 0 1.5rem}
     footer{border-top:1px solid var(--line);padding:.85rem 0 1rem;color:var(--muted);font-size:.88rem}
     @media(max-width:35rem){.top{min-height:3.4rem}.wrap{width:calc(100% - 1.5rem)}.hero{padding-bottom:1.1rem}.choices h2,.choices h3{font-size:1.1rem}summary{padding:.73rem .75rem}.answer{padding-inline:.75rem}}
+    .diagnostic{margin:0 0 1.65rem;min-width:0}
+    .diag-shell{min-width:0;padding:clamp(.85rem,2.7vw,1.35rem);border:1px solid #69503f;border-radius:var(--radius);background:var(--surface)}
+    .diag-kicker{font-size:.77rem;line-height:1.35;letter-spacing:.065em;font-weight:780;color:var(--accent);margin-bottom:.35rem}
+    .diag-intro,.diag-small{font-size:.9rem;color:var(--muted)}
+    .diag-intro{margin:.26rem 0 .85rem}
+    .diag-mode,.diag-nav,.diag-controls{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+    .diag-mode{padding:.2rem;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;width:fit-content;max-width:100%;margin-bottom:1.15rem}
+    .diag-mode button,.diag-button,.diag-choice{font:inherit;font-weight:680;min-height:2.75rem;color:var(--text);border:1px solid var(--line);border-radius:.5rem;background:var(--bg);padding:.48rem .75rem;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+    .diag-mode button{border-color:transparent;font-size:.94rem}
+    .diag-mode button[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
+    .diag-choice:hover,.diag-button:hover,.diag-mode button[aria-pressed="false"]:hover{border-color:var(--accent)}
+    .diag-button{display:inline-flex;align-items:center;text-decoration:none}
+    .diag-nav{margin-bottom:.38rem}
+    .diag-nav button{font:inherit;font-size:.88rem;color:var(--accent);background:none;border:0;cursor:pointer;min-height:2.75rem;padding:0 .4rem;text-decoration:underline;text-underline-offset:.2em}
+    .diag-nav [data-step-label]{font-size:.84rem;color:var(--muted);margin-right:auto;min-width:0}
+    .diag-nav:has(>[hidden]+[hidden]){margin-bottom:.3rem}
+    .diag-heading{font-size:clamp(1.05rem,3vw,1.36rem);margin-bottom:.55rem}
+    .diag-heading:focus{outline:none}
+    .diag-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+    .diag-choice{min-height:3rem}
+    .diag-verdict{min-width:0;border-left:.23rem solid var(--accent);padding:.35rem 0 .35rem .85rem}
+    .diag-verdict>.diag-button,.diag-verdict>.download{margin-top:.7rem}
+    .diag-small{margin-top:.4rem}
+    .diag-evidence{margin-top:.6rem;overflow-wrap:anywhere;color:var(--muted);font-size:.88rem}
+    .diag-file,.diag-form{display:grid;gap:.35rem;min-width:0}
+    .diag-file{margin:.72rem 0}
+    .diag-file input{color:var(--muted);font:inherit;max-width:100%;width:100%;min-height:2.75rem}
+    .diag-file input::file-selector-button{font:inherit;font-weight:680;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .65rem;margin-right:.55rem;cursor:pointer}
+    .diag-file>[data-file-name]{overflow-wrap:anywhere}
+    .diag-form label,.diag-file label{font-size:.91rem;font-weight:690}
+    .diag-form textarea{height:6.25rem;width:100%;max-width:100%;resize:vertical;font:inherit;color:var(--text);background:var(--bg);padding:.62rem;border:1px solid var(--line);border-radius:.5rem}
+    .diag-controls{margin:.2rem 0 .55rem}
+    .diag-controls button:disabled{opacity:.55;cursor:wait}
+    .diagnostic button:focus-visible,.diag-form textarea:focus-visible,.diag-file input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    @media(max-width:35rem){.diag-answers{grid-template-columns:1fr}.diag-mode{width:100%}.diag-mode button{flex:1 1 7rem;text-align:center;padding-inline:.4rem;font-size:.89rem}.diag-verdict{padding-left:.6rem}}
   </style>
 </head>
 <body>
@@ -82,6 +117,43 @@
         <a class="download" href="https://github.com/w0rldgeek/ENBFix/releases/latest">Get ENBFix on GitHub</a>
         <span class="tag">Story Mode only · Tested on 1.0.3889.0</span>
       </div>
+    </div>
+    <div class="diagnostic" data-diagnostic data-locale-widget="en" hidden>
+      <section id="en-diagnostic" class="diag-shell" aria-labelledby="en-diag-title">
+        <p class="diag-kicker">DIAGNOSTICS</p>
+        <h2 id="en-diag-title">Why isn’t ENB working?</h2>
+        <p class="diag-intro">Answer a few questions, or check your log if ENBFix is already installed.</p>
+        <div class="diag-mode" role="group" aria-labelledby="en-diag-title">
+          <button type="button" data-mode="wizard" aria-controls="en-wizard" aria-pressed="true">Check symptoms</button>
+          <button type="button" data-mode="log" aria-controls="en-log" aria-pressed="false">Check the log</button>
+        </div>
+        <div id="en-wizard" data-pane="wizard">
+          <div class="diag-nav" data-wizard-nav>
+            <span data-step-label></span>
+            <button type="button" data-diag-back hidden>Back</button>
+            <button type="button" data-diag-reset hidden>Start over</button>
+          </div>
+          <div data-wizard-body></div>
+        </div>
+        <div id="en-log" data-pane="log" hidden>
+          <h3 data-log-heading class="diag-heading">Check ENBFix.log</h3>
+          <p class="diag-intro" id="en-privacy">Choose a file or paste the text. The log stays in this browser and is never uploaded.</p>
+          <div class="diag-file">
+            <label for="en-log-file">Choose ENBFix.log</label>
+            <input id="en-log-file" type="file" accept=".log,.txt,text/plain" aria-describedby="en-privacy en-file-limit" data-log-file>
+            <span class="diag-small" id="en-file-limit">File limit: 2 MB. <span data-file-name></span></span>
+          </div>
+          <form class="diag-form" data-log-form autocomplete="off">
+            <label for="en-log-text">Log text</label>
+            <textarea id="en-log-text" data-log-text placeholder="Paste the lines from the last run" spellcheck="false" aria-describedby="en-privacy"></textarea>
+            <div class="diag-controls">
+              <button type="submit" class="diag-button" data-log-submit>Analyze log</button>
+              <button type="button" class="diag-button" data-log-clear hidden>Clear</button>
+            </div>
+          </form>
+          <div data-log-result aria-live="polite"></div>
+        </div>
+      </section>
     </div>
     <div class="cases">
       <div class="choices">
@@ -126,6 +198,43 @@
         <a class="download" href="https://github.com/w0rldgeek/ENBFix/releases/latest">Скачать ENBFix на GitHub</a>
         <span class="tag">Только сюжетный режим · Проверено на 1.0.3889.0</span>
       </div>
+    </div>
+    <div class="diagnostic" data-diagnostic data-locale-widget="ru" hidden>
+      <section id="ru-diagnostic" class="diag-shell" aria-labelledby="ru-diag-title">
+        <p class="diag-kicker">ДИАГНОСТИКА</p>
+        <h2 id="ru-diag-title">Почему не работает ENB?</h2>
+        <p class="diag-intro">Ответь на вопросы или проверь лог, если уже установил ENBFix.</p>
+        <div class="diag-mode" role="group" aria-labelledby="ru-diag-title">
+          <button type="button" data-mode="wizard" aria-controls="ru-wizard" aria-pressed="true">По симптомам</button>
+          <button type="button" data-mode="log" aria-controls="ru-log" aria-pressed="false">Проверить лог</button>
+        </div>
+        <div id="ru-wizard" data-pane="wizard">
+          <div class="diag-nav" data-wizard-nav>
+            <span data-step-label></span>
+            <button type="button" data-diag-back hidden>Назад</button>
+            <button type="button" data-diag-reset hidden>Начать заново</button>
+          </div>
+          <div data-wizard-body></div>
+        </div>
+        <div id="ru-log" data-pane="log" hidden>
+          <h3 data-log-heading class="diag-heading">Проверка ENBFix.log</h3>
+          <p class="diag-intro" id="ru-privacy">Выбери файл или вставь текст. Лог обрабатывается только в этом браузере и никуда не отправляется.</p>
+          <div class="diag-file">
+            <label for="ru-log-file">Выбрать ENBFix.log</label>
+            <input id="ru-log-file" type="file" accept=".log,.txt,text/plain" aria-describedby="ru-privacy ru-file-limit" data-log-file>
+            <span class="diag-small" id="ru-file-limit">Лимит файла: 2 МБ. <span data-file-name></span></span>
+          </div>
+          <form class="diag-form" data-log-form autocomplete="off">
+            <label for="ru-log-text">Текст лога</label>
+            <textarea id="ru-log-text" data-log-text placeholder="Вставь строки последнего запуска" spellcheck="false" aria-describedby="ru-privacy"></textarea>
+            <div class="diag-controls">
+              <button type="submit" class="diag-button" data-log-submit>Разобрать лог</button>
+              <button type="button" class="diag-button" data-log-clear hidden>Очистить</button>
+            </div>
+          </form>
+          <div data-log-result aria-live="polite"></div>
+        </div>
+      </section>
     </div>
     <div class="cases">
       <div class="choices">
@@ -216,10 +325,247 @@
     if (html.lang === lang) return;
     try { history.pushState({lang}, '', urls[lang]); } catch {}
     apply(lang, true);
-    window.scrollTo(0,0);
+    if (window.dispatchEvent(new CustomEvent('enb:language', {cancelable:true, detail:{manual:true,lang}}))) window.scrollTo(0,0);
   });
   window.addEventListener('popstate', () => apply(currentLanguage(), true));
   apply(currentLanguage());
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const links = {
+    download: 'https://github.com/w0rldgeek/ENBFix/releases/latest',
+    help: 'https://github.com/w0rldgeek/ENBFix/issues'
+  };
+  const prompts = {
+    ru: {
+      part:'Шаг', of:'из', back:'Назад', reset:'Начать заново', next:'Что делать дальше', download:'Скачать ENBFix', logs:'Проверить лог', help:'Открыть Issues',
+      edit:['Какая у тебя версия GTA V?', [['legacy','Legacy · сюжетный режим'],['enhanced','Enhanced'],['online','GTA Online, FiveM или RAGE:MP'],['unsure','Не уверен']]],
+      symptom:['Что происходит?', [['missing','Игра запускается, но ENB не загружается'],['crash','Игра вылетает или не запускается'],['reshade','Я использую только ReShade'],['other','Другое или не уверен']]],
+      installed:['Ты уже ставил ENBFix?', [['yes','Да, уже запускал игру с ним'],['no','Нет, ещё не ставил'],['unsure','Не уверен']]],
+      enhanced:['ENBFix не подходит','Он рассчитан на GTA V Legacy с DirectX 11. Не устанавливай его в Enhanced.',''],
+      online:['Не запускай ENBFix в онлайне','Этот плагин только для сюжетного режима GTA V Legacy.',''],
+      version:['Сначала проверь издание игры','Посмотри в библиотеке лаунчера, как называется установленная игра: Grand Theft Auto V Legacy или Enhanced. Затем вернись к первому вопросу.',''],
+      reshade:['Это не фикс для ReShade','ENBFix восстанавливает ENBSeries. Если у тебя только ReShade, ищи решение в документации ReShade.',''],
+      tryFix:['Похоже, ENBFix подходит','Если ENBSeries и ASI Loader уже установлены, скачай ENBFix и следуй инструкции релиза. Проверенная сборка: 1.0.3889.0.','download'],
+      checkInstall:['Сначала проверь установку','Убедись, что в основной папке GTA V Legacy лежат ENBSeries и ASI Loader. Если там уже есть ENBFix.asi, запусти сюжетный режим и проверь лог.','logs'],
+      checkLog:['Открой ENBFix.log','После запуска игры поищи лог в папке с GTA5.exe. Если файла нет, проверь, что ENBFix.asi лежит в той же папке и ASI Loader установлен.','logs'],
+      crashInstalled:['Проверь запуск без ENBFix','Закрой игру, временно перенеси ENBFix.asi из папки игры и попробуй снова запустить сюжетный режим. Если вылет пропал, проверь лог от проблемного запуска.','logs'],
+      crashOther:['Начни с причины вылета','Сам по себе вылет не означает, что нужен ENBFix. Сначала проверь, запускается ли игра без ENB и других недавно установленных модов.',''],
+      unknown:['Данных пока недостаточно','Если ENBFix уже установлен, покажи диагностике лог. Если нет, уточни, запускается ли сама игра и установлен ли ENBSeries.','logs'],
+      empty:['Нужен файл или текст','Выбери ENBFix.log или вставь его содержимое ниже.',''],
+      large:['Файл или текст слишком большой','Лимит — 2 МБ для файла. Можно вставить только последний запуск, от последней строки «ENBFix … started».',''],
+      readError:['Не удалось прочитать файл','Попробуй открыть его в текстовом редакторе и вставить последнюю часть лога.',''],
+      logUnknown:['Не удалось распознать записи ENBFix','Проверь, что это ENBFix.log, а не ScriptHookV.log или ReShade.log. По этому тексту нельзя определить причину.',''],
+      dllMissing:['ENBFix не нашёл d3d11.dll от ENBSeries','Проверь, установлен ли ENBSeries для GTA V Legacy и лежит ли его d3d11.dll в папке с GTA5.exe. В комплект ENBFix эта библиотека не входит.',''],
+      loadFailed:['ENBSeries не загрузился','Плагин нашёл библиотеку, но Windows не смогла её загрузить. Проверь, что ENBSeries подходит для GTA V Legacy, а его файлы взяты из одного архива. По логу нельзя назвать точную причину сбоя.','help'],
+      hookFailed:['ENBFix не смог завершить запуск','В логе есть ошибка инициализации плагина. Проверь запуск без недавно добавленных ASI-плагинов. Если проблема остаётся, создай Issue и укажи версию игры. Не публикуй личные пути из лога.','help'],
+      graphicsFailed:['Запуск графики через ENB завершился ошибкой','Лог показывает ошибку инициализации графики. Проверь, запускается ли игра без ENBFix, и сравни результат.','help'],
+      redirected:['ENB загрузился, и игра обратилась к нему','В логе есть запись о перенаправлении на ENB. Это не гарантирует, что картинка или меню работают. Если эффектов нет, проверь, выбран ли пресет ENB.',''],
+      loaded:['Библиотека ENB загрузилась','Пока в логе нет подтверждения, что игра использовала её. Дождись загрузки сюжетного режима и проверь самый свежий лог.',''],
+      partial:['ENBFix запустился, но результат неизвестен','В записи нет однозначного результата. Вставь весь последний запуск и проверь, остались ли вылет или отсутствие эффектов.',''],
+      check:'Найденные признаки', winCode:'Код Windows', recent:'Если в файле было несколько запусков, учтён только последний.'
+    },
+    en: {
+      part:'Step', of:'of', back:'Back', reset:'Start over', next:'What to do next', download:'Download ENBFix', logs:'Check the log', help:'Open Issues',
+      edit:['Which edition of GTA V are you using?', [['legacy','Legacy · Story Mode'],['enhanced','Enhanced'],['online','GTA Online, FiveM, or RAGE:MP'],['unsure','Not sure']]],
+      symptom:['What happens?', [['missing','The game starts, but ENB does not load'],['crash','The game crashes or won’t start'],['reshade','I only use ReShade'],['other','Something else or I’m not sure']]],
+      installed:['Have you already installed ENBFix?', [['yes','Yes, I have launched the game with it'],['no','No, not yet'],['unsure','Not sure']]],
+      enhanced:['ENBFix is not for Enhanced','It is designed for GTA V Legacy with DirectX 11. Do not install it in Enhanced.',''],
+      online:['Do not use ENBFix online','The plugin is only for Story Mode in GTA V Legacy.',''],
+      version:['Check your game edition first','Look in your launcher library for Grand Theft Auto V Legacy or Enhanced. Then go back to the first question.',''],
+      reshade:['This isn’t a ReShade fix','ENBFix restores ENBSeries. If you only use ReShade, look for help in the ReShade documentation.',''],
+      tryFix:['ENBFix may help','If you already have ENBSeries and an ASI loader, download ENBFix and follow the release instructions. Tested on build 1.0.3889.0.','download'],
+      checkInstall:['Check your installation first','Make sure ENBSeries and an ASI loader are in the main GTA V Legacy folder. If ENBFix.asi is already there, launch Story Mode and check the log.','logs'],
+      checkLog:['Open ENBFix.log','After launching the game, look for ENBFix.log in the folder containing GTA5.exe. If there is no log, check that ENBFix.asi is in that folder and that an ASI loader is installed.','logs'],
+      crashInstalled:['Try starting without ENBFix','Close the game, temporarily move ENBFix.asi out of the game folder, and try Story Mode again. If the crash goes away, check the log from the failed run.','logs'],
+      crashOther:['Check what’s causing the crash','A crash alone doesn’t mean you need ENBFix. First check whether the game starts without ENB and other recently added mods.',''],
+      unknown:['There’s not enough information yet','If ENBFix is installed, check its log. Otherwise, check whether the game itself starts and whether you have ENBSeries installed.','logs'],
+      empty:['Add a file or paste the log','Select ENBFix.log or paste its contents below.',''],
+      large:['The file or text is too large','The file limit is 2 MB. You can paste just the last run, starting at the last “ENBFix … started” line.',''],
+      readError:['Could not read the file','Try opening it in a text editor and pasting the last part of the log.',''],
+      logUnknown:['No recognizable ENBFix entries','Make sure this is ENBFix.log, not ScriptHookV.log or ReShade.log. The cause cannot be determined from this text.',''],
+      dllMissing:['ENBFix could not find ENBSeries’ d3d11.dll','Check that ENBSeries for GTA V Legacy is installed and that its d3d11.dll is in the same folder as GTA5.exe. ENBFix does not include that library.',''],
+      loadFailed:['ENBSeries failed to load','The plugin found the library, but Windows could not load it. Check that ENBSeries is for GTA V Legacy and that its files came from the same archive. The log does not identify the exact cause.','help'],
+      hookFailed:['ENBFix could not finish starting','The log shows a plugin initialization error. Test without recently added ASI plugins. If the issue persists, open an issue with your game version. Do not post personal paths from the log.','help'],
+      graphicsFailed:['Graphics initialization through ENB failed','The log shows a graphics initialization error. Test whether the game starts without ENBFix and compare the results.','help'],
+      redirected:['ENB loaded and the game called it','The log contains a redirect to ENB. This does not guarantee that effects or the menu are working. If effects are missing, check which ENB preset is selected.',''],
+      loaded:['The ENB library loaded','The log does not yet show that the game used it. Wait until Story Mode loads and check the newest log.',''],
+      partial:['ENBFix started, but the result is unknown','The entries do not give a clear result. Paste the entire last run and check whether the game still crashes or has no effects.',''],
+      check:'Recognized entries', winCode:'Windows error', recent:'If the file contained multiple runs, only the last one was analyzed.'
+    }
+  };
+
+  const MAX = 2 * 1024 * 1024;
+  const state = {pane:'wizard', answers:[], logResult:null, pending:0, busy:false, text:'', touched:false, fileName:''};
+  const stamps = /^\d{2}:\d{2}:\d{2}\.\d{3}\s+\[\s*\d+\]\s+/;
+  function classify(text) {
+    if (!text.trim()) return {key:'empty'};
+    const lines = text.split(/\r\n|\n|\r/).map(x => x.trim().replace(stamps,''));
+    const begin = /^ENBFix\s+[\w.-]+\s+started(?:[.\s]|$)/i;
+    let last = -1;
+    let runs = 0;
+    for (let i=0;i<lines.length;i++) if (begin.test(lines[i])) {last=i; runs++;}
+    const recent = lines.slice(Math.max(0,last));
+    const checks = new Set();
+    let code = '';
+    let status = last >= 0 ? 'partial' : 'logUnknown';
+    for (const line of recent) {
+      if (/^ERROR:\s+.*[\\/]d3d11\.dll not found, nothing to do$/i.test(line)) {
+        status='dllMissing'; checks.add('d3d11.dll not found');
+      } else if (/^ERROR: failed to load ENB\s+.+, error \d{1,10}$/i.test(line)) {
+        status='loadFailed'; checks.add('failed to load ENB'); code=line.match(/error (\d{1,10})$/i)[1];
+      } else if (/^ERROR: MH_(?:Initialize|CreateHookApi|EnableHook) failed(?:\s*:\s*-?\d+)?$/i.test(line)) {
+        status='hookFailed'; checks.add('ENBFix initialization error');
+      } else if (/^D3D11CreateDevice(?:AndSwapChain)? from .* -> ENB, hr=0x[89a-f][0-9a-f]{7}$/i.test(line)) {
+        status='graphicsFailed'; checks.add('D3D11 — ENB error');
+      } else if (/^REDIRECT #\d+: .* -> ENB d3d11\.dll$/i.test(line)) {
+        if (['logUnknown','partial','loaded'].includes(status)) status='redirected';
+        checks.add('REDIRECT → ENB');
+      } else if (/^ENB loaded: .+ at (?:0x)?[0-9a-f]+$/i.test(line)) {
+        if (['logUnknown','partial'].includes(status)) status='loaded';
+        checks.add('ENB loaded');
+      }
+    }
+    return {key:status, checks:[...checks], code:status==='loadFailed'?code:'', multiple:runs>1};
+  }
+
+  function node(tag, label, cls) {
+    const out=document.createElement(tag);
+    if (label) out.textContent=label;
+    if (cls) out.className=cls;
+    return out;
+  }
+  function focusOn(el) { if (el) {el.tabIndex=-1; el.focus({preventScroll:true});} }
+  function wizardEnd() {
+    const [edition,symptom,installed]=state.answers;
+    if (edition && edition!=='legacy') return edition==='unsure'?'version':edition;
+    if (symptom==='reshade') return 'reshade';
+    if (!installed) return null;
+    if (symptom==='crash') return installed==='yes'?'crashInstalled':'crashOther';
+    if (symptom==='missing') return installed==='yes'?'checkLog':installed==='no'?'tryFix':'checkInstall';
+    return 'unknown';
+  }
+  function resultBox(result, dict, widget, isLog) {
+    const [title, body, action]=dict[result.key];
+    const box=node('div','', 'diag-verdict');
+    const head=node('h3',title,'diag-heading');
+    const tag=node('p',isLog?(widget.dataset.localeWidget==='ru'?'РЕЗУЛЬТАТ ПРОВЕРКИ':'LOG CHECK RESULT'):dict.next,'diag-kicker');
+    box.append(tag,head,node('p',body));
+    if (result.checks?.length) {
+      const row=node('p',dict.check+': ', 'diag-evidence');
+      result.checks.forEach((value,i)=>{if(i) row.append(' · '); row.append(node('code',value));});
+      if (result.code) row.append(' · '+dict.winCode+': ',node('code',result.code));
+      box.append(row);
+    }
+    if (result.multiple) box.append(node('p',dict.recent,'diag-small'));
+    if (action) {
+      if (action==='logs') {
+        const toLog=node('button',dict.logs,'diag-button'); toLog.type='button';
+        toLog.addEventListener('click',()=>selectPane('log',widget));
+        box.append(toLog);
+      } else {
+        const a=node('a',dict[action],action==='download'?'download':'diag-button');
+        a.href=links[action];
+        box.append(a);
+      }
+    }
+    return box;
+  }
+  function renderWizard(widget, focus=false) {
+    const dict=prompts[widget.dataset.localeWidget];
+    const frame=widget.querySelector('[data-wizard-body]');
+    const step=state.answers.length;
+    const final=wizardEnd();
+    const nav=widget.querySelector('[data-wizard-nav]');
+    const activeStep=nav.querySelector('[data-step-label]');
+    activeStep.textContent=final?'':dict.part+' '+(step+1)+' '+dict.of+' 3';
+    nav.querySelector('[data-diag-back]').hidden=!step;
+    nav.querySelector('[data-diag-reset]').hidden=!step;
+    frame.replaceChildren();
+    if (final) frame.append(resultBox({key:final},dict,widget,false));
+    else {
+      const [question, options]=dict[['edit','symptom','installed'][step]];
+      const heading=node('h3',question,'diag-heading');
+      const group=node('div','','diag-answers');
+      frame.append(heading,group);
+      for (const [value,name] of options) {
+        const option=node('button',name,'diag-choice');
+        option.type='button';
+        option.addEventListener('click',()=>{state.touched=true;state.answers.push(value);drawAll(widget);});
+        group.append(option);
+      }
+    }
+    if (focus) focusOn(frame.querySelector('h3'));
+  }
+  function renderLog(widget, focus=false) {
+    const frame=widget.querySelector('[data-log-result]');
+    const textarea=widget.querySelector('[data-log-text]');
+    if (textarea.value!==state.text) textarea.value=state.text;
+    widget.querySelector('[data-file-name]').textContent=state.fileName;
+    widget.querySelector('[data-log-submit]').disabled=state.busy;
+    widget.querySelector('[data-log-clear]').hidden=!state.text&&!state.fileName&&!state.logResult;
+    frame.replaceChildren();
+    if (state.logResult) {
+      frame.append(resultBox(state.logResult,prompts[widget.dataset.localeWidget],widget,true));
+      if (focus) focusOn(frame.querySelector('h3'));
+    }
+  }
+  const widgets=[...document.querySelectorAll('[data-diagnostic]')];
+  function drawAll(wizardFocus) {for (const w of widgets) { renderWizard(w,w===wizardFocus); renderLog(w); }}
+  function selectPane(pane, focusWidget) {
+    state.pane=pane; state.touched=true;
+    for (const widget of widgets) {
+      for (const p of widget.querySelectorAll('[data-pane]')) p.hidden=p.dataset.pane!==pane;
+      for (const b of widget.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===pane));
+    }
+    if (focusWidget) focusOn(focusWidget.querySelector(pane==='wizard'?'[data-wizard-body] h3':'[data-log-heading]'));
+  }
+  for (const widget of widgets) {
+    widget.hidden=false;
+    const textarea=widget.querySelector('[data-log-text]');
+    const input=widget.querySelector('[data-log-file]');
+    for (const b of widget.querySelectorAll('[data-mode]')) b.addEventListener('click',()=>selectPane(b.dataset.mode,widget));
+    widget.querySelector('[data-diag-back]').addEventListener('click',()=>{state.answers.pop();drawAll(widget);});
+    widget.querySelector('[data-diag-reset]').addEventListener('click',()=>{state.answers=[];drawAll(widget);});
+    textarea.addEventListener('input',()=>{
+      state.touched=true; state.pending++; state.busy=false; state.text=textarea.value; state.fileName=''; state.logResult=null;
+      for (const w of widgets) {w.querySelector('[data-log-file]').value='';renderLog(w);}
+    });
+    widget.querySelector('[data-log-form]').addEventListener('submit',event=>{
+      event.preventDefault(); state.touched=true;
+      state.logResult=state.text.length>MAX?{key:'large'}:classify(state.text);
+      for (const w of widgets) renderLog(w,w===widget);
+    });
+    widget.querySelector('[data-log-clear]').addEventListener('click',()=>{
+      state.pending++; state.busy=false; state.text='';state.fileName='';state.logResult=null;
+      for (const w of widgets) {w.querySelector('[data-log-file]').value='';renderLog(w);}
+      textarea.focus();
+    });
+    input.addEventListener('change',async()=>{
+      const file=input.files[0]; if (!file) return;
+      const request=++state.pending;
+      state.touched=true; state.text='';state.fileName=file.name;state.logResult=null;state.busy=true;
+      for (const w of widgets) renderLog(w);
+      let result;
+      let text='';
+      if (file.size>MAX) result={key:'large'};
+      else try {
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        const utf16=(bytes[0]===255&&bytes[1]===254)?'utf-16le':(bytes[0]===254&&bytes[1]===255)?'utf-16be':'utf-8';
+        text=new TextDecoder(utf16).decode(bytes);
+        result=classify(text);
+      } catch {result={key:'readError'};}
+      if (request!==state.pending) return;
+      state.busy=false; state.text=text;state.logResult=result;
+      for (const w of widgets) renderLog(w,w===widget&&!w.closest('[data-locale]').hidden);
+    });
+  }
+  drawAll();
+  window.addEventListener('enb:language',e=>{
+    if (state.touched&&e.detail.manual) e.preventDefault();
+  });
 })();
 </script>
 </body>
