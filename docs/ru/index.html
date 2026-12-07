@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru" data-default-lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#131318">
+  <title>Как починить ENB в GTA V Legacy после обновления | ENBFix</title>
+  <meta name="description" content="Не работает ENB после обновления GTA 5 Legacy? Как вернуть ЕНБ в сюжетном режиме, проверить симптомы и скачать ENBFix, если он подходит.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Как починить ENB в GTA V Legacy">
+  <meta property="og:description" content="Не работает ENB после обновления GTA 5 Legacy? Как вернуть ЕНБ в сюжетном режиме, проверить симптомы и скачать ENBFix, если он подходит.">
+  <link rel="canonical" href="https://w0rldgeek.github.io/ENBFix/ru/">
+  <link rel="alternate" hreflang="en" href="https://w0rldgeek.github.io/ENBFix/">
+  <link rel="alternate" hreflang="ru" href="https://w0rldgeek.github.io/ENBFix/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://w0rldgeek.github.io/ENBFix/">
+  <meta property="og:url" content="https://w0rldgeek.github.io/ENBFix/ru/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="https://repository-images.githubusercontent.com/1483945791/f88a01cf-edd5-4cdc-881a-5aa9b3361de6">
+  <style>
+    :root{color-scheme:dark;--bg:#141418;--surface:#1c1c23;--line:#393943;--text:#f4f3f5;--muted:#c0bdc7;--accent:#ffab65;--ink:#22140a;--radius:.75rem}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-padding-top:1rem}
+    body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.53 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{width:min(calc(100% - 2rem),52rem);margin-inline:auto}
+    a{color:var(--accent);text-underline-offset:.2em}
+    a:hover{text-decoration-thickness:2px}
+    a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:.2rem}
+    .skip{position:absolute;left:1rem;top:.5rem;translate:0 -150%;background:var(--surface);padding:.5rem .75rem;z-index:1}
+    .skip:focus{translate:0}
+    header{border-bottom:1px solid var(--line);background:#18181d}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem}
+    .brand{font-weight:780;font-size:1.3rem;color:var(--text);text-decoration:none;letter-spacing:-.03em}
+    [hidden]{display:none!important}
+    .lang{display:flex;gap:.22rem;align-items:center;font-size:.875rem;border:1px solid var(--line);border-radius:.58rem;padding:.16rem}
+    .lang a{padding:.32rem .55rem;text-decoration:none;color:var(--muted);border-radius:.4rem}
+    .lang a[aria-current="true"]{background:var(--accent);color:var(--ink);font-weight:750}
+    .hero{padding:clamp(1.4rem,3vw,2.25rem) 0 1.45rem}
+    .eyebrow{display:block;color:var(--accent);font-weight:690;font-size:.88rem}
+    h1,h2,h3,p{margin:0}
+    h1,.lang-title{font-size:clamp(1.85rem,3.8vw,2.7rem);line-height:1.12;letter-spacing:-.038em;font-weight:770;margin:.45rem 0 .58rem;text-wrap:pretty;overflow-wrap:break-word}
+    .intro{color:var(--muted);max-width:70ch;font-size:1rem}
+    .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin-top:.82rem}
+    .tag{display:inline-block;padding:.18rem .56rem;border:1px solid var(--line);border-radius:100rem;font-size:.84rem;color:var(--muted)}
+    h2,h3{line-height:1.28}
+    .cases{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;padding-bottom:1.25rem}
+    .choices{display:grid;min-width:0;gap:.52rem}
+    .choices h2,.choices h3{margin-bottom:.14rem;font-size:1.17rem}
+    details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+    details[open]{border-color:#906040}
+    summary{cursor:pointer;padding:.77rem .92rem;font-weight:710;line-height:1.36;min-height:2.75rem}
+    summary::marker{color:var(--accent)}
+    .answer{padding:0 .92rem .95rem;color:var(--muted);max-width:75ch}
+    .answer strong,aside strong,.support strong{color:var(--text)}
+    .answer p+p{margin-top:.55rem}
+    .answer ol{padding-inline-start:1.25rem;margin:.63rem 0}
+    .answer li+li{margin-top:.3rem}
+    code{font-size:.94em;color:var(--text);overflow-wrap:anywhere}
+    .download{display:inline-block;background:var(--accent);color:var(--ink);font-weight:750;border-radius:.52rem;padding:.55rem .8rem;text-decoration:none;min-height:2.75rem}
+    .download:hover{background:#ffc298}
+    aside,.support{border-top:1px solid var(--line);padding:.9rem 0 0;color:var(--muted)}
+    aside h3,.support h2{color:var(--text);font-size:1.06rem;margin-bottom:.3rem}
+    aside p+p{margin-top:.35rem}
+    .support{margin:0 0 1.5rem}
+    footer{border-top:1px solid var(--line);padding:.85rem 0 1rem;color:var(--muted);font-size:.88rem}
+    @media(max-width:35rem){.top{min-height:3.4rem}.wrap{width:calc(100% - 1.5rem)}.hero{padding-bottom:1.1rem}.choices h2,.choices h3{font-size:1.1rem}summary{padding:.73rem .75rem}.answer{padding-inline:.75rem}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main" data-ui="skip">Перейти к инструкции</a>
+<header><div class="wrap top">
+  <a class="brand" href="https://github.com/w0rldgeek/ENBFix" aria-label="ENBFix на GitHub">ENBFix</a>
+  <nav class="lang" aria-label="Язык страницы"><a href="../" lang="en" data-lang="en">EN</a><a href="./" lang="ru" data-lang="ru" aria-current="true">RU</a></nav>
+</div></header>
+<main id="main">
+  <section id="english" class="wrap" lang="en" aria-labelledby="en-title" data-locale="en" hidden>
+    <div class="hero">
+      <span class="eyebrow">GTA V Legacy · ENBSeries troubleshooting</span>
+      <h1 class="lang-title" id="en-title">ENB not working in GTA V Legacy?</h1>
+      <p class="intro">Trying to fix ENB after a GTA V update? If Legacy launches but ENBSeries no longer loads, choose the symptom you see to find out whether ENBFix can help.</p>
+      <div class="hero-actions">
+        <a class="download" href="https://github.com/w0rldgeek/ENBFix/releases/latest">Get ENBFix on GitHub</a>
+        <span class="tag">Story Mode only · Tested on 1.0.3889.0</span>
+      </div>
+    </div>
+    <div class="cases">
+      <div class="choices">
+        <h2>What happens when you start the game?</h2>
+        <details name="en-case" open>
+          <summary>The game starts, but ENB is missing</summary>
+          <div class="answer">
+            <p><strong>Try ENBFix</strong> if the ENB startup text is gone and the ENB menu no longer opens. ENBSeries and a working ASI loader are required. ENBFix is not an ENB preset and does not include ENBSeries.</p>
+            <ol>
+              <li>Close the game. Check that ENBSeries and your ASI loader are installed in the main GTA V Legacy folder.</li>
+              <li>Open the official release, download <code>ENBFix.asi</code> from Assets and copy it to the main game folder.</li>
+              <li>Start Story Mode. Look for the ENB startup text and check whether the ENB menu opens.</li>
+            </ol>
+          </div>
+        </details>
+        <details name="en-case">
+          <summary>The game crashes or won't start</summary>
+          <div class="answer"><p>If ENBFix is already installed, close the game and move <code>ENBFix.asi</code> out of the game folder, then try again. <strong>If the crash still happens without ENBFix, this isn't the problem the plugin is designed to fix.</strong> If it only crashes with ENBFix installed, check the project’s troubleshooting steps and report your game build and launcher.</p></div>
+        </details>
+        <details name="en-case">
+          <summary>I'm on Enhanced, online, or using only ReShade</summary>
+          <div class="answer"><p><strong>Skip ENBFix.</strong> It is for GTA V Legacy with ENBSeries in Story Mode. It does not support Enhanced, GTA Online, FiveM or RAGE:MP, and does not fix a ReShade-only setup.</p></div>
+        </details>
+      </div>
+      <aside aria-labelledby="en-note">
+        <h3 id="en-note">Still not working?</h3>
+        <p>Check <code>ENBFix.log</code> in the game folder if it was created. To ask for help, include your game build, launcher and ENB version. Remove personal file paths from any log before posting it.</p>
+        <p><a href="https://github.com/w0rldgeek/ENBFix#troubleshooting">Troubleshooting on GitHub</a><br><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3852244590">Step-by-step Steam guide</a></p>
+      </aside>
+    </div>
+    <div class="support">
+      <h2>Did ENBFix help?</h2>
+      <p>If it did, a star on <a href="https://github.com/w0rldgeek/ENBFix">GitHub</a> is a nice way to say thanks. Sign in, then click <strong>Star</strong> at the top right of the repository.</p>
+    </div>
+  </section>
+  <section id="russian" class="wrap" lang="ru" aria-labelledby="ru-title" data-locale="ru">
+    <div class="hero">
+      <span class="eyebrow">GTA V Legacy · Диагностика ENBSeries</span>
+      <h1 class="lang-title" id="ru-title">Как починить ENB в GTA V Legacy</h1>
+      <p class="intro">Не работает ENB после обновления GTA 5 Legacy? Если игра запускается, но эффекты ЕНБ пропали, выбери свой случай и проверь, поможет ли ENBFix.</p>
+      <div class="hero-actions">
+        <a class="download" href="https://github.com/w0rldgeek/ENBFix/releases/latest">Скачать ENBFix на GitHub</a>
+        <span class="tag">Только сюжетный режим · Проверено на 1.0.3889.0</span>
+      </div>
+    </div>
+    <div class="cases">
+      <div class="choices">
+        <h3>Что происходит при запуске?</h3>
+        <details name="ru-case" open>
+          <summary>Игра запускается, но ENB не работает</summary>
+          <div class="answer">
+            <p><strong>Попробуй ENBFix</strong>, если при запуске пропала надпись ENB и меню больше не открывается. Сам ENBSeries и загрузчик ASI нужно установить отдельно.</p>
+            <ol>
+              <li>Закрой игру. Проверь, что ENBSeries и загрузчик ASI установлены в основную папку GTA V Legacy.</li>
+              <li>Открой официальный релиз, скачай <code>ENBFix.asi</code> из раздела Assets и скопируй файл в основную папку игры.</li>
+              <li>Запусти сюжетный режим. Проверь, появилась ли надпись ENB и открывается ли меню.</li>
+            </ol>
+          </div>
+        </details>
+        <details name="ru-case">
+          <summary>Игра вылетает или не запускается</summary>
+          <div class="answer"><p>Если ENBFix уже установлен, закрой игру, убери <code>ENBFix.asi</code> из папки GTA V Legacy и попробуй снова. <strong>Если игра вылетает и без ENBFix, он не предназначен для такого сбоя.</strong> Если вылет появляется только с фиксом, укажи версию игры и лаунчер в обращении на GitHub.</p></div>
+        </details>
+        <details name="ru-case">
+          <summary>У меня Enhanced, онлайн или только ReShade</summary>
+          <div class="answer"><p><strong>ENBFix не нужен.</strong> Он рассчитан на ENBSeries в сюжетном режиме GTA V Legacy. Enhanced, GTA Online, FiveM и RAGE:MP не поддерживаются. Если установлен только ReShade, этот фикс тоже не поможет.</p></div>
+        </details>
+      </div>
+      <aside aria-labelledby="ru-note">
+        <h3 id="ru-note">Всё ещё не работает?</h3>
+        <p>Если в папке игры появился <code>ENBFix.log</code>, посмотри, что в нём написано. Если будешь сообщать о проблеме, укажи версию игры, лаунчер и версию ENB. Перед отправкой лога удали личные пути к файлам.</p>
+        <p><a href="https://github.com/w0rldgeek/ENBFix#если-что-то-не-работает">Что проверить на GitHub</a><br><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3852244590">Пошаговая инструкция в Steam</a></p>
+      </aside>
+    </div>
+    <div class="support">
+      <h2>ENBFix помог?</h2>
+      <p>Буду рад звёздочке на <a href="https://github.com/w0rldgeek/ENBFix">GitHub</a>. Войди в аккаунт и нажми <strong>Star</strong> в правом верхнем углу страницы проекта.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span data-ui="credit">Автор ENBFix:</span> <a href="https://github.com/w0rldgeek">w0rldgeek</a> · <span data-ui="unofficial">Неофициальный проект для GTA V Legacy</span></div></footer>
+
+<script>
+(() => {
+  const copy = {"en": {"title": "ENB Not Working in GTA V Legacy? How to Fix It | ENBFix", "desc": "ENB not loading after a GTA V Legacy update? Check your symptoms, see when ENBFix can restore ENBSeries, and download it for Story Mode.", "og": "ENB not working in GTA V Legacy?", "skip": "Skip to content", "credit": "ENBFix by", "unofficial": "Unofficial project for GTA V Legacy", "nav": "Language", "brand": "ENBFix on GitHub"}, "ru": {"title": "Как починить ENB в GTA V Legacy после обновления | ENBFix", "desc": "Не работает ENB после обновления GTA 5 Legacy? Как вернуть ЕНБ в сюжетном режиме, проверить симптомы и скачать ENBFix, если он подходит.", "og": "Как починить ENB в GTA V Legacy", "skip": "Перейти к инструкции", "credit": "Автор ENBFix:", "unofficial": "Неофициальный проект для GTA V Legacy", "nav": "Язык страницы", "brand": "ENBFix на GitHub"}};
+  const html = document.documentElement;
+  const links = Array.from(document.querySelectorAll('[data-lang]'));
+  const sections = Object.fromEntries(Array.from(document.querySelectorAll('[data-locale]'), node => [node.dataset.locale,node]));
+  const urls = Object.fromEntries(links.map(link => [link.dataset.lang, new URL(link.href)]));
+  const canonicalUrls = {
+    en: document.querySelector('link[hreflang="en"]')?.href,
+    ru: document.querySelector('link[hreflang="ru"]')?.href
+  };
+  const path = value => value.replace(/index\.html$/, '').replace(/\/$/, '');
+  function currentLanguage() {
+    const current = new URL(location.href);
+    const query = current.searchParams.get('lang');
+    if (query === 'en' || query === 'ru') return query;
+    if (path(urls.en.pathname) !== path(urls.ru.pathname)) {
+      if (path(current.pathname) === path(urls.ru.pathname)) return 'ru';
+      if (path(current.pathname) === path(urls.en.pathname)) return 'en';
+    }
+    return html.dataset.defaultLang;
+  }
+  function apply(lang, keepCase = false) {
+    const previous = sections[html.lang];
+    const active = previous ? [...previous.querySelectorAll('details')].findIndex(x => x.open) : -1;
+    html.lang = lang;
+    for (const [key, section] of Object.entries(sections)) section.hidden = key !== lang;
+    if (keepCase && active !== -1) sections[lang].querySelectorAll('details')[active].open = true;
+    for (const a of links) {
+      if (a.dataset.lang === lang) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    for (const x of document.querySelectorAll('[data-ui]')) x.textContent = copy[lang][x.dataset.ui];
+    document.querySelector('.lang').setAttribute('aria-label', copy[lang].nav);
+    document.querySelector('.brand').setAttribute('aria-label', copy[lang].brand);
+    document.title = copy[lang].title;
+    for (const [selector,key] of [['meta[name="description"]','desc'],['meta[property="og:title"]','og'],['meta[property="og:description"]','desc']]) {
+      document.querySelector(selector).content = copy[lang][key];
+    }
+    if (canonicalUrls[lang]) {
+      document.querySelector('link[rel="canonical"]').href = canonicalUrls[lang];
+      document.querySelector('meta[property="og:url"]').content = canonicalUrls[lang];
+      document.querySelector('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+    }
+  }
+  for (const a of links) a.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const lang = a.dataset.lang;
+    if (html.lang === lang) return;
+    try { history.pushState({lang}, '', urls[lang]); } catch {}
+    apply(lang, true);
+    window.scrollTo(0,0);
+  });
+  window.addEventListener('popstate', () => apply(currentLanguage(), true));
+  apply(currentLanguage());
+})();
+</script>
+</body>
+</html>
