@@ -8,6 +8,8 @@ Makes **ENBSeries** work again in **GTA V Legacy** after the update that broke i
 
 **GTA V Legacy (DX11), Story Mode only / только сюжетный режим.** Tested on / Проверено на версии 1.0.3889.0. Not for / Не для Enhanced, GTA Online, FiveM or RAGE:MP.
 
+**1.2.1:** Fixes startup on Epic Games Launcher. Tested on Epic and Steam. / Исправляет запуск на Epic Games Launcher. Проверено на Epic и Steam. [Release notes / Что нового](https://github.com/w0rldgeek/ENBFix/releases/tag/1.2.1)
+
 [Steam installation guide / Пошаговая установка в Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3852244590)
 
 **English** · [Русский](#русский)
@@ -26,15 +28,7 @@ After one of the GTA V Legacy updates the game loads DirectX by its **full path*
 
 ### What ENBFix does
 
-1. It is loaded by the ASI loader when the game starts.
-2. It loads ENB (`d3d11.dll` from the game folder) right away, the way the game itself used to.
-3. It hooks `LoadLibraryExW`: when the game asks for the system `C:\Windows\System32\d3d11.dll`, it gets the already loaded ENB instead.
-4. When ENB itself asks for the real DirectX, it gets the system `d3d11.dll` unchanged.
-5. In 1.2 other modules explicitly requesting system DirectX receive it by default. In 1.2 only the Social Club temporary D3D11 window is routed around ENB at swap-chain creation. Ordinary swap chains remain on the ENB path.
-6. It writes a detailed log, `ENBFix.log`, next to `GTA5.exe`.
-7. If ScriptHookV is installed, it shows an in-game notification "Patched by bezsonnica" 3 seconds after loading, so you can see the plugin is working.
-
-ENBFix does not modify any game files. To disable it, just delete `ENBFix.asi`.
+ENBFix waits until GTA V Legacy creates its main window, then loads ENB from the game folder. The launcher's temporary windows continue to use Windows' DirectX. ENBFix does not modify any game files.
 
 ### Requirements
 
@@ -50,6 +44,8 @@ ENBFix does not modify any game files. To disable it, just delete `ENBFix.asi`.
 3. Download `ENBFix.asi` from [Releases](../../releases) and put it in the game folder next to `GTA5.exe`.
 4. Start the game. If everything works, the ENB text appears in the top left corner and `Shift+Enter` opens the ENB menu.
 
+**Updating to 1.2.1:** Replace only `ENBFix.asi`. An `ENBFix.ini` file is not required. Keep your ENB configuration files.
+
 ### Limitations
 
 - Story Mode only. **Do not use it in GTA Online**, FiveM or RAGE:MP: mods in online play can get you banned.
@@ -60,14 +56,10 @@ ENBFix does not modify any game files. To disable it, just delete `ENBFix.asi`.
 ### Troubleshooting
 
 1. Delete `ENBFix.asi` and check whether the game starts without it.
-2. Check `ENBFix.log` for `ENB loaded` and routing decisions with caller and reason. The previous run is in `ENBFix.previous.log`.
+2. Check `ENBFix.log` for `ENB loaded` and `GAME WINDOW route=ENB`. The previous run is in `ENBFix.previous.log`. The 1.2.1 release may identify itself as `1.2-direct-export-test` in the log.
 3. Open an [issue](../../issues) and attach `ENBFix.log`, plus `ScriptHookV.log` and `ReShade.log` if you have them.
 
 ### Building from source
-
-The experimental window filter is enabled by default. To reproduce the earlier loader-only behavior, set `RouteSocialClubWindow=0` under `[Compatibility]`. For comparison with the old routing, set `LegacyExportHooks=1` under `[Compatibility]` in `ENBFix.ini` beside GTA5.exe. In default mode, optional `[Routes]` entries such as `Example.asi=enb` or `Example.dll=system` override intercepted explicit system D3D11 loads by caller filename. Restart after editing.
-
-`CONFLICT` records a known incompatible exporter pair observed loaded. `CONFLICT RISK` records possible overlapping hooks. Checks at observed ASI loads and the optional ScriptHookV notification cannot identify every hook or determine which effects reached an exported video.
 
 You need MinGW-w64 (x86_64). [MinHook](https://github.com/TsudaKageyu/minhook) is included in `third_party/minhook`.
 
@@ -98,15 +90,7 @@ ENBSeries для GTA V устроен как подменный `d3d11.dll`, к�
 
 ### Что делает ENBFix
 
-1. Загружается через ASI Loader при старте игры.
-2. Сразу загружает ENB (`d3d11.dll` из папки игры), как это раньше делала сама игра.
-3. Перехватывает `LoadLibraryExW`: когда игра просит системный `C:\Windows\System32\d3d11.dll`, она получает уже загруженный ENB.
-4. Сам ENB, когда обращается к настоящему DirectX, получает системный `d3d11.dll` без подмены.
-5. В 1.2 сторонние модули, явно запросившие системный DirectX, по умолчанию получают его. В 1.2 при создании цепочки показа только временное D3D11-окно Social Club направляется в системный DirectX. Игровая цепочка остаётся на пути ENB.
-6. Пишет подробный журнал `ENBFix.log` рядом с `GTA5.exe`.
-7. Если установлен ScriptHookV, через 3 секунды после загрузки показывает в игре уведомление «Patched by bezsonnica», чтобы было видно, что плагин работает.
-
-Файлы игры ENBFix не изменяет. Чтобы его отключить, достаточно удалить `ENBFix.asi`.
+ENBFix загружает ENB из папки игры в момент создания главного окна GTA V Legacy. Временные окна лаунчера продолжают использовать системный DirectX. ENBFix не меняет файлы игры.
 
 ### Требования
 
@@ -122,6 +106,8 @@ ENBSeries для GTA V устроен как подменный `d3d11.dll`, к�
 3. Скачайте `ENBFix.asi` со страницы [Releases](../../releases) и положите его в папку игры рядом с `GTA5.exe`.
 4. Запустите игру. Если всё работает, в левом верхнем углу появится надпись ENB, а `Shift+Enter` откроет меню ENB.
 
+**Обновление до 1.2.1:** замените только `ENBFix.asi`. Файл `ENBFix.ini` не нужен. Файлы настроек самого ENB оставьте как есть.
+
 ### Ограничения
 
 - Только одиночная игра (Story Mode). **Не используйте в GTA Online**, а также в FiveM / RAGE:MP: модификации в онлайне могут привести к бану.
@@ -132,14 +118,10 @@ ENBSeries для GTA V устроен как подменный `d3d11.dll`, к�
 ### Если что-то не работает
 
 1. Удалите `ENBFix.asi` и проверьте, запускается ли игра без него.
-2. В `ENBFix.log` ищите `ENB loaded`, вызывающий модуль и причину выбора DLL. Предыдущий запуск сохраняется в `ENBFix.previous.log`.
+2. В `ENBFix.log` ищите `ENB loaded` и `GAME WINDOW route=ENB`. Лог предыдущего запуска сохраняется в `ENBFix.previous.log`. В логе сборка 1.2.1 может называться `1.2-direct-export-test`.
 3. Создайте [issue](../../issues) и приложите `ENBFix.log`, а также `ScriptHookV.log` и `ReShade.log`, если они есть.
 
 ### Сборка из исходников
-
-В 1.2 INI не нужен. Чтобы повторить режим предыдущей тестовой сборки без фильтра окон, задайте `RouteSocialClubWindow=0` в секции `[Compatibility]`. Для сравнения со старой маршрутизацией добавьте `LegacyExportHooks=1` в секцию `[Compatibility]` файла `ENBFix.ini` рядом с GTA5.exe. В новом режиме секция `[Routes]` принимает точные имена модулей, например `Example.asi=enb` или `Example.dll=system`. Правило действует только на перехваченные явные запросы системного D3D11. Изменения вступают в силу после перезапуска.
-
-`CONFLICT` означает, что одновременно обнаружены экспортёры с известной несовместимостью. `CONFLICT RISK` отмечает возможное пересечение перехватов. Проверки после замеченной загрузки ASI и при уведомлении ScriptHookV не определяют, попали ли эффекты в видео. Для разбора экспорта приложите также лог экспортёра.
 
 Нужен MinGW-w64 (x86_64). [MinHook](https://github.com/TsudaKageyu/minhook) лежит в папке `third_party/minhook`.
 

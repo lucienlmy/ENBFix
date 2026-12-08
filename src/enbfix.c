@@ -364,6 +364,172 @@ static void RegisterNotifyScript(void)
     Log("Notification script registered");
 }
 
+// Diagnostic experiment: route only the first matching game window.
+// Publish the one-shot flag before loading/calling ENB, so nested calls go
+// straight to the original system routine rather than reentering ENB.
+static CreateDeviceAndSwapChain_t g_systemSwapChainOriginal;
+static volatile LONG g_gameWindowClaimed;
+static volatile LONG g_systemCalls;
+
+static BOOL IsGameWindowClass(const WCHAR *name)
+{
+    return !_wcsicmp(name, L"grcWindow");
+}
+
+static FARPROC ReportEnbExport(HMODULE enb, const char *name, FARPROC trampoline,
+                               FARPROC *systemResult, const char **classification)
+{
+    FARPROC local = GetProcAddress(enb, name);
+    DWORD localError = local ? ERROR_SUCCESS : GetLastError();
+    FARPROC system = GetProcAddress(g_sys, name);
+    HMODULE owner = NULL;
+    if (local) GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                  GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                  (LPCWSTR)local, &owner);
+    const char *kind = !local ? "missing" :
+                       local == trampoline ? "system-trampoline" :
+                       local == system ? "same-as-system-export" :
+                       owner == enb ? "inside-local-dll" :
+                       owner == g_sys ? "inside-system-dll" :
+                       owner ? "other-module" : "unknown-owner";
+    char ownerName[MAX_PATH] = "?";
+    if (owner && owner != enb && owner != g_sys)
+        ModuleNameFromAddr((void *)local, ownerName, sizeof(ownerName));
+    Log("ENB EXPORT name=%s status=%s owner=%s enb=%p system=%p win32=%lu",
+        name, kind, !owner ? "unknown" : owner == enb ? "local" :
+        owner == g_sys ? "system" : ownerName, (void *)local, (void *)system,
+        (unsigned long)localError);
+    if (systemResult) *systemResult = system;
+    if (classification) *classification = kind;
+    return local;
+}
+
+static BOOL ReadEnbImage(DWORD offset, void *out, SIZE_T length)
+{
+    SIZE_T size = g_enbEnd > g_enbBase ? g_enbEnd - g_enbBase : 0;
+    SIZE_T read = 0;
+    return offset < size && length <= size - offset &&
+           ReadProcessMemory(GetCurrentProcess(), (void *)(g_enbBase + offset), out,
+                             length, &read) && read == length;
+}
+
+static FARPROC FindLocalSwapChainExport(HMODULE enb, DWORD *entryRva, const char **status)
+{
+    static const char name[] = "D3D11CreateDeviceAndSwapChain";
+    IMAGE_DOS_HEADER dos;
+    IMAGE_NT_HEADERS64 nt;
+    IMAGE_EXPORT_DIRECTORY table;
+    *status = "invalid-image";
+    if ((ULONG_PTR)enb != g_enbBase || enb == g_sys ||
+        !ReadEnbImage(0, &dos, sizeof(dos)) || dos.e_magic != IMAGE_DOS_SIGNATURE ||
+        dos.e_lfanew < (LONG)sizeof(dos) ||
+        !ReadEnbImage((DWORD)dos.e_lfanew, &nt, sizeof(nt)) ||
+        nt.Signature != IMAGE_NT_SIGNATURE || nt.FileHeader.Machine != IMAGE_FILE_MACHINE_AMD64 ||
+        nt.OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC ||
+        nt.OptionalHeader.NumberOfRvaAndSizes <= IMAGE_DIRECTORY_ENTRY_EXPORT)
+        return NULL;
+    IMAGE_DATA_DIRECTORY d = nt.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
+    *status = "invalid-export-table";
+    if (!d.VirtualAddress || d.Size < sizeof(table) ||
+        !ReadEnbImage(d.VirtualAddress, &table, sizeof(table)) ||
+        !table.AddressOfNames || !table.AddressOfNameOrdinals || !table.AddressOfFunctions ||
+        table.NumberOfNames > 4096 || table.NumberOfFunctions > 4096)
+        return NULL;
+
+    SIZE_T size = g_enbEnd - g_enbBase;
+    if (table.AddressOfNames >= size ||
+        table.NumberOfNames > (size - table.AddressOfNames) / sizeof(DWORD) ||
+        table.AddressOfNameOrdinals >= size ||
+        table.NumberOfNames > (size - table.AddressOfNameOrdinals) / sizeof(WORD) ||
+        table.AddressOfFunctions >= size ||
+        table.NumberOfFunctions > (size - table.AddressOfFunctions) / sizeof(DWORD))
+        return NULL;
+
+    for (DWORD i = 0; i < table.NumberOfNames; ++i) {
+        DWORD nameRva;
+        char candidate[sizeof(name)];
+        if (!ReadEnbImage(table.AddressOfNames + i * sizeof(DWORD), &nameRva, sizeof(nameRva)))
+            return NULL;
+        if (!ReadEnbImage(nameRva, candidate, sizeof(candidate)) ||
+            memcmp(candidate, name, sizeof(name)))
+            continue;
+        WORD ordinal;
+        DWORD rva;
+        if (!ReadEnbImage(table.AddressOfNameOrdinals + i * sizeof(WORD), &ordinal, sizeof(ordinal)) ||
+            ordinal >= table.NumberOfFunctions ||
+            !ReadEnbImage(table.AddressOfFunctions + ordinal * sizeof(DWORD), &rva, sizeof(rva)) ||
+            !rva || rva >= size)
+            return NULL;
+        *entryRva = rva;
+        if (rva >= d.VirtualAddress && rva - d.VirtualAddress < d.Size) {
+            *status = "forwarder";
+            return NULL;
+        }
+        FARPROC entry = (FARPROC)(g_enbBase + rva);
+        MEMORY_BASIC_INFORMATION m;
+        *status = "not-local-executable";
+        if (!VirtualQuery((void *)entry, &m, sizeof(m)) || m.AllocationBase != enb ||
+            m.Type != MEM_IMAGE || m.State != MEM_COMMIT || (m.Protect & PAGE_GUARD) ||
+            !(m.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)))
+            return NULL;
+        *status = "local-executable";
+        return entry;
+    }
+    *status = "missing";
+    return NULL;
+}
+
+static HRESULT WINAPI Hook_FirstSystemGameSwapChain(
+    void *a, int dt, HMODULE sw, UINT fl, const void *lv, UINT n, UINT sdk,
+    const void *scd, void **sc, void **dev, void *outlv, void **ctx)
+{
+    DWORD incoming = GetLastError();
+    const DXGI_SWAP_CHAIN_DESC *desc = (const DXGI_SWAP_CHAIN_DESC *)scd;
+    WCHAR cls[128] = {0};
+    if (desc && desc->OutputWindow) GetClassNameW(desc->OutputWindow, cls, 128);
+    BOOL gameWindow = IsGameWindowClass(cls);
+    BOOL selected = gameWindow && InterlockedCompareExchange(&g_gameWindowClaimed, 1, 0) == 0;
+    LONG count = InterlockedIncrement(&g_systemCalls);
+    CreateDeviceAndSwapChain_t target = g_systemSwapChainOriginal;
+    BOOL enbRoute = FALSE;
+    if (selected) {
+        char caller[MAX_PATH];
+        ModuleNameFromAddr(__builtin_return_address(0), caller, sizeof(caller));
+        Log("GAME WINDOW matched: caller=%s window=%ls; loading ENB now", caller, cls);
+        HMODULE enb = LoadEnb();
+        if (enb) {
+            const char *status = NULL;
+            DWORD rva = 0;
+            FARPROC systemEntry = NULL;
+            ReportEnbExport(enb, "D3D11CreateDeviceAndSwapChain",
+                            (FARPROC)g_systemSwapChainOriginal, &systemEntry, NULL);
+            CreateDeviceAndSwapChain_t entry =
+                (CreateDeviceAndSwapChain_t)FindLocalSwapChainExport(enb, &rva, &status);
+            Log("ENB DIRECT EXPORT status=%s rva=0x%08lx address=%p",
+                status, (unsigned long)rva, (void *)entry);
+            if (entry && entry != g_systemSwapChainOriginal && (FARPROC)entry != systemEntry) {
+                target = entry;
+                enbRoute = TRUE;
+                Log("GAME WINDOW route=ENB source=local-export-table");
+            } else {
+                Log("WARN: ENB swap-chain status=%s; route=system", status);
+            }
+        } else {
+            Log("WARN: ENB unavailable; game window route=system");
+        }
+    } else if (count <= 24) {
+        Log("SWAPCHAIN pass-through window=%ls route=system", cls);
+    }
+
+    SetLastError(incoming);
+    HRESULT hr = target(a, dt, sw, fl, lv, n, sdk, scd, sc, dev, outlv, ctx);
+    DWORD outgoing = GetLastError();
+    if (selected) Log("GAME WINDOW result route=%s hr=0x%08lx",
+                      enbRoute ? "ENB" : "system", (unsigned long)hr);
+    SetLastError(outgoing);
+    return hr;
+}
+
 static void Init(void)
 {
     InitializeCriticalSection(&g_logCs);
@@ -393,7 +559,7 @@ static void Init(void)
         g_sysNative[0]=0;
 
     g_game = GetModuleHandleW(NULL);
-    Log("ENBFix 1.2 started. PID=%lu game dir=%ls mode=%s", GetCurrentProcessId(), dir, g_legacy ? "legacy export hooks" : g_windowRoute ? "window routing" : "loader only");
+    Log("ENBFix 1.2-direct-export-test started. PID=%lu game dir=%ls mode=diagnostic game window", GetCurrentProcessId(), dir);
     if (g_tlsBusy == TLS_OUT_OF_INDEXES) { Log("ERROR: TLS allocation failed; routing disabled"); return; }
     Log("System d3d11: %ls", g_sysD3D11);
 
@@ -407,23 +573,27 @@ static void Init(void)
         Log("Note: d3d11.dll already loaded before ENBFix: %s", p);
     }
 
-    if (MH_Initialize() != MH_OK) { Log("ERROR: MH_Initialize failed"); return; }
-    MH_STATUS st = MH_CreateHookApi(L"kernelbase.dll", "LoadLibraryExW",
-                                    (LPVOID)Hook_LoadLibraryExW, (LPVOID *)&g_origLoadLibraryExW);
-    if (st != MH_OK) { Log("ERROR: MH_CreateHookApi failed: %d", st); return; }
-    st = MH_EnableHook(MH_ALL_HOOKS);
-    Log(st == MH_OK ? "Hook installed on kernelbase!LoadLibraryExW" : "ERROR: MH_EnableHook failed: %d", st);
+    g_origLoadLibraryExW = LoadLibraryExW;
+    g_sys = GetModuleHandleW(g_sysD3D11);
+    BOOL wasLoaded = g_sys != NULL;
+    if (!g_sys) g_sys = LoadLibraryExW(g_sysD3D11, NULL, 0);
+    if (!g_sys) { Log("ERROR: system Direct3D load failed"); return; }
+    Log("System Direct3D was already loaded: %s", wasLoaded ? "yes" : "no");
+    FARPROC target = GetProcAddress(g_sys, "D3D11CreateDeviceAndSwapChain");
+    if (!target) { Log("ERROR: system swap-chain export not found"); return; }
+    MH_STATUS st = MH_Initialize();
+    if (st == MH_OK) st = MH_CreateHook((LPVOID)target,
+        (LPVOID)Hook_FirstSystemGameSwapChain, (LPVOID *)&g_systemSwapChainOriginal);
+    if (st == MH_OK) st = MH_EnableHook((LPVOID)target);
+    if (st != MH_OK) { Log("ERROR: system swap-chain hook failed: %d", st); return; }
+    Log("DIAGNOSTIC: system swap-chain hook enabled; waiting for grcWindow");
+}
 
-    if (st != MH_OK) return;
-    // Load ENB right now, early in game startup (like the old static import of d3d11.dll),
-    // instead of later from inside the game's LoadLibrary call, where ENB's init can deadlock.
-    Log("Loading ENB early...");
-    if (!LoadEnb()) return;
-    if (g_legacy || g_windowRoute) HookEnbExports();
-    else Log("INFO: D3D11 device and swap-chain exports left untouched for graphics plugins");
-    ObserveExports("ENB ready",TRUE);
-    ReportExporters();
-    RegisterNotifyScript();
+static DWORD WINAPI InitWorker(void *unused)
+{
+    (void)unused;
+    Init();
+    return 0;
 }
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
@@ -431,7 +601,10 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
     if (reason == DLL_PROCESS_ATTACH) {
         g_self = inst;
         DisableThreadLibraryCalls(inst);
-        Init();
+        // Do not wait here. Windows starts the worker after process attach.
+        HANDLE worker = CreateThread(NULL, 0, InitWorker, NULL, 0, NULL);
+        if (!worker) return FALSE;
+        CloseHandle(worker);
     }
     return TRUE;
 }
