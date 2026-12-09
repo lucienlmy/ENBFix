@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#131318">
+  <meta name="theme-color" content="#0d1117">
   <title>ENB Not Working in GTA V Legacy? How to Fix It | ENBFix</title>
   <meta name="description" content="ENB not loading after a GTA V Legacy update? Check your symptoms, see when ENBFix can restore ENBSeries, and download it for Story Mode.">
   <meta property="og:type" content="website">
@@ -99,14 +99,16 @@
     .diag-controls button:disabled{opacity:.55;cursor:wait}
     .diagnostic button:focus-visible,.diag-form textarea:focus-visible,.diag-file input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
     @media(max-width:35rem){.diag-answers{grid-template-columns:1fr}.diag-mode{width:100%}.diag-mode button{flex:1 1 7rem;text-align:center;padding-inline:.4rem;font-size:.89rem}.diag-verdict{padding-left:.6rem}}
-  </style>
+  
+:root{--bg:#0d1117;--surface:#161b22;--line:#30363d;--text:#e6edf3;--muted:#a6b0bd;--accent:#58a6ff;--ink:#0d1117;--radius:6px}header{background:#010409}.wrap{width:min(calc(100% - 2rem),72rem)}.brand{letter-spacing:0}.download{background:#238636;color:#fff}.download:hover{background:#2ea043}.diag-shell,details[open]{border-color:var(--line)}.diag-mode button[aria-pressed=true]{background:#21262d;color:var(--text);border-bottom:2px solid #f78166}.diag-choice,.diag-button{background:#21262d}.diag-form textarea,.diag-evidence,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.repo-nav{border-bottom:1px solid var(--line);background:#0d1117}.repo-nav .wrap{display:flex;gap:1.4rem;flex-wrap:wrap;padding:.7rem 0}.repo-nav a{color:var(--text);text-decoration:none}.repo-nav a:first-child{border-bottom:2px solid #f78166}.motion-toggle{font:inherit;font-size:.8rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.35rem;cursor:pointer}.top{flex-wrap:wrap}.top .lang{margin-left:auto}@media(min-width:850px){.cases{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}aside{border:1px solid var(--line);border-radius:6px;padding:1rem;align-self:start}}@keyframes ef-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes ef-choice{from{opacity:0;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}html[data-motion=on] .hero,html[data-motion=on] .diag-shell,html[data-motion=on] .cases,html[data-motion=on] details[open] .answer,html[data-motion=on] [data-pane]:not([hidden]),html[data-motion=on] .diag-verdict{animation:ef-in 220ms ease-out}html[data-motion=on] .diag-choice{animation:ef-choice 170ms ease-out both}html[data-motion=on] .diag-choice:nth-child(2){animation-delay:20ms}html[data-motion=on] .diag-choice:nth-child(3){animation-delay:40ms}html[data-motion=on] .diag-choice:nth-child(4){animation-delay:60ms}html[data-motion=on] button,html[data-motion=on] .download{transition:background-color 150ms,border-color 150ms,transform 150ms}html[data-motion=on] button:active,html[data-motion=on] .download:active{transform:scale(.98)}
+</style>
 </head>
 <body>
 <a class="skip" href="#main" data-ui="skip">Skip to content</a>
 <header><div class="wrap top">
   <a class="brand" href="https://github.com/w0rldgeek/ENBFix" aria-label="ENBFix on GitHub">ENBFix</a>
   <nav class="lang" aria-label="Language"><a href="./" lang="en" data-lang="en" aria-current="true">EN</a><a href="ru/" lang="ru" data-lang="ru">RU</a></nav>
-</div></header>
+</div></header><nav class="repo-nav" aria-label="Repository"><div class="wrap"><a href="#main">Diagnostics</a><a href="https://github.com/w0rldgeek/ENBFix#readme">README</a><a href="https://github.com/w0rldgeek/ENBFix/issues">Issues</a><a href="https://github.com/w0rldgeek/ENBFix/releases">Releases</a></div></nav>
 <main id="main">
   <section id="english" class="wrap" lang="en" aria-labelledby="en-title" data-locale="en">
     <div class="hero">
@@ -177,7 +179,13 @@
           <summary>I'm on Enhanced, online, or using only ReShade</summary>
           <div class="answer"><p><strong>Skip ENBFix.</strong> It is for GTA V Legacy with ENBSeries in Story Mode. It does not support Enhanced, GTA Online, FiveM or RAGE:MP, and does not fix a ReShade-only setup.</p></div>
         </details>
-      </div>
+      <details><summary>ENB missing on Epic or Steam</summary><div class="answer"><p>Update to ENBFix 1.2.1, verify ENBSeries and the ASI loader, and inspect the latest log.</p></div></details>
+<details><summary>Startup hangs</summary><div class="answer"><p>Compare startup with and without ENBFix.asi. Inspect the last log lines; an incomplete log cannot prove the cause.</p></div></details>
+<details><summary>ENB loads but effects are missing</summary><div class="answer"><p>Check the ENB menu and preset. A successful swap-chain result alone does not prove effects work.</p></div></details>
+<details><summary>No ENBFix.log</summary><div class="answer"><p>Check the ASI loader, game folder write access and ENBFix.previous.log.</p></div></details>
+<details><summary>Stopped working after an update</summary><div class="answer"><p>Compare the game build with 1.0.3889.0 and verify the installed release.</p></div></details>
+<details><summary>ENB and ReShade together</summary><div class="answer"><p>Isolate ReShade using its documented uninstall procedure. Do not delete unknown DLLs.</p></div></details>
+<details><summary>No notification</summary><div class="answer"><p>Check the ENB menu and log instead; a notification is not proof of ENB operation.</p></div></details></div>
       <aside aria-labelledby="en-note">
         <h3 id="en-note">Still not working?</h3>
         <p>Check <code>ENBFix.log</code> in the game folder if it was created. To ask for help, include your game build, launcher and ENB version. Remove personal file paths from any log before posting it.</p>
@@ -258,7 +266,13 @@
           <summary>У меня Enhanced, онлайн или только ReShade</summary>
           <div class="answer"><p><strong>ENBFix не нужен.</strong> Он рассчитан на ENBSeries в сюжетном режиме GTA V Legacy. Enhanced, GTA Online, FiveM и RAGE:MP не поддерживаются. Если установлен только ReShade, этот фикс тоже не поможет.</p></div>
         </details>
-      </div>
+      <details><summary>ENB не работает в Epic или Steam</summary><div class="answer"><p>Обнови ENBFix до 1.2.1, проверь ENBSeries и ASI Loader, затем изучи свежий лог.</p></div></details>
+<details><summary>Игра зависает при запуске</summary><div class="answer"><p>Сравни запуск с ENBFix.asi и без него. Последние строки лога не всегда доказывают причину.</p></div></details>
+<details><summary>ENB загружается, но эффектов нет</summary><div class="answer"><p>Проверь меню ENB и пресет. Успешное создание swap chain само по себе не доказывает работу эффектов.</p></div></details>
+<details><summary>Нет ENBFix.log</summary><div class="answer"><p>Проверь ASI Loader, права записи в папку игры и ENBFix.previous.log.</p></div></details>
+<details><summary>Перестало работать после обновления</summary><div class="answer"><p>Сверь билд игры с 1.0.3889.0 и версию фикса.</p></div></details>
+<details><summary>ENB вместе с ReShade</summary><div class="answer"><p>Временно исключи ReShade по его инструкции. Не удаляй неизвестные DLL.</p></div></details>
+<details><summary>Нет уведомления</summary><div class="answer"><p>Проверь меню ENB и лог: уведомление не доказывает работу ENB.</p></div></details></div>
       <aside aria-labelledby="ru-note">
         <h3 id="ru-note">Всё ещё не работает?</h3>
         <p>Если в папке игры появился <code>ENBFix.log</code>, посмотри, что в нём написано. Если будешь сообщать о проблеме, укажи версию игры, лаунчер и версию ENB. Перед отправкой лога удали личные пути к файлам.</p>
@@ -568,5 +582,5 @@
   });
 })();
 </script>
-</body>
+<script>(()=>{const root=document.documentElement;let saved;try{saved=localStorage.getItem('enbfix-motion')}catch{}root.dataset.motion=saved==='on'||saved==='off'?saved:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'on';const b=document.createElement('button');b.type='button';b.className='motion-toggle';function label(){b.textContent=(root.lang==='ru'?'Анимации: ':'Motion: ')+(root.dataset.motion==='on'?(root.lang==='ru'?'вкл':'on'):(root.lang==='ru'?'выкл':'off'));b.setAttribute('aria-pressed',String(root.dataset.motion==='on'))}b.onclick=()=>{root.dataset.motion=root.dataset.motion==='on'?'off':'on';try{localStorage.setItem('enbfix-motion',root.dataset.motion)}catch{}label()};document.querySelector('.top').append(b);new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['lang']});label()})();</script></body>
 </html>
